@@ -12,6 +12,7 @@
     'warehouseModels',
     'warehouseStockBalance',
     'salesRecords',
+    'hawa_sales_parties_v1',
     'localAluminumRecords',
     'hawa_work_orders_v1',
     'hawa_daily_targets_v1',
@@ -29,6 +30,7 @@
     'otc_decisions',
     'otc_archive',
     'otc_knowledge',
+    'otc_aftersales',
     'hawa_app_auth_v1'
   ];
 

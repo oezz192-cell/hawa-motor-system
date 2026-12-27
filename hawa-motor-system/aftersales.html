@@ -238,7 +238,7 @@
             <form id="add-form">
                 <div class="field">
                     <label for="f-serial">رقم الموتور (مسح أو إدخال)</label>
-                    <input id="f-serial" type="text" placeholder="أدخل أو امسح رقم الموتور..." onblur="lookupSerialAuto()">
+                    <input id="f-serial" type="text" placeholder="أدخل أو امسح رقم الموتور..." oninput="scheduleSerialLookup()" onblur="lookupSerialAuto(true)">
                 </div>
                 <div class="field">
                     <label for="f-model">الموديل</label>
@@ -370,6 +370,8 @@
     let pendingPhoto = '';
     let flashId = null;
     let editingId = null;
+    let lookupTimer = null;
+    let lastNotifiedMissingSerial = '';
 
     // تهيئة القوائم والتواريخ
     document.getElementById('f-model').innerHTML = MODELS.map(m => `<option value="${m}">${m}</option>`).join('');
@@ -427,15 +429,69 @@
         reader.readAsDataURL(file);
     }
 
-    function lookupSerialAuto() {
+    function extractSerialTailNum(val) {
+        const m = String(val ?? '').trim().match(/(\d+)$/);
+        return m ? Number(m[1]) : NaN;
+    }
+
+    function ensureModelOption(modelName) {
+        const select = document.getElementById('f-model');
+        if (!select || !modelName) return;
+        const exists = [...select.options].some(o => o.value === modelName);
+        if (!exists) {
+            const opt = document.createElement('option');
+            opt.value = modelName;
+            opt.textContent = modelName;
+            select.appendChild(opt);
+        }
+        select.value = modelName;
+    }
+
+    function scheduleSerialLookup() {
+        clearTimeout(lookupTimer);
+        lookupTimer = setTimeout(() => lookupSerialAuto(false), 180);
+    }
+
+    function lookupSerialAuto(notifyIfMissing = false) {
+        clearTimeout(lookupTimer);
         const serialVal = document.getElementById('f-serial').value.trim();
-        if (!serialVal) return;
+        if (!serialVal) {
+            lastNotifiedMissingSerial = '';
+            return;
+        }
+
         const serials = JSON.parse(localStorage.getItem('hawa_engine_serials_v1') || localStorage.getItem('motorSerials') || '[]');
-        const match = serials.find(s => String(s.serial) === serialVal);
+        const match = serials.find(s => String(s.serial ?? '').trim().toLowerCase() === serialVal.toLowerCase());
         if (match) {
-            if (match.model) document.getElementById('f-model').value = match.model;
+            lastNotifiedMissingSerial = '';
+            if (match.model) ensureModelOption(match.model);
             if (match.orderNumber) document.getElementById('f-order').value = match.orderNumber;
-            showToast('تمت مطابقة السيريال من سجل المواتير');
+            return;
+        }
+
+        const orders = JSON.parse(localStorage.getItem('warehouseOrders') || '[]');
+        const serialNum = extractSerialTailNum(serialVal);
+        const orderMatch = orders.find(o => {
+            if (!o) return false;
+            const startRaw = String(o.codeStart ?? '').trim();
+            const endRaw = String(o.codeEnd ?? '').trim();
+            if (startRaw && startRaw.toLowerCase() === serialVal.toLowerCase()) return true;
+            if (endRaw && endRaw.toLowerCase() === serialVal.toLowerCase()) return true;
+            const sNum = extractSerialTailNum(startRaw);
+            const eNum = extractSerialTailNum(endRaw);
+            return !Number.isNaN(serialNum) && !Number.isNaN(sNum) && !Number.isNaN(eNum) && serialNum >= sNum && serialNum <= eNum;
+        });
+
+        if (orderMatch) {
+            lastNotifiedMissingSerial = '';
+            if (orderMatch.model) ensureModelOption(orderMatch.model);
+            if (orderMatch.orderNumber) document.getElementById('f-order').value = orderMatch.orderNumber;
+            return;
+        }
+
+        if (notifyIfMissing && lastNotifiedMissingSerial !== serialVal.toLowerCase()) {
+            lastNotifiedMissingSerial = serialVal.toLowerCase();
+            showToast('هذا الموتور غير مسجل في المخزن — أدخلي بياناته يدوياً');
         }
     }
 
@@ -462,6 +518,7 @@
         saveRows(rows);
         flashId = nextId;
         pendingPhoto = '';
+        lastNotifiedMissingSerial = '';
         e.target.reset();
         document.getElementById('f-deliveryDate').value = todayStr;
         document.getElementById('f-faultDate').value = todayStr;

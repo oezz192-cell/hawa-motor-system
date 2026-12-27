@@ -238,6 +238,63 @@
 
         </main>
     </div>
+    <div id="hawa-login-screen" style="position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;z-index:999999;font-family:sans-serif;direction:rtl;">
+  <form id="hawa-login-form" style="background:#fff;padding:28px;border-radius:14px;width:90%;max-width:340px;box-shadow:0 15px 40px rgba(0,0,0,.25);">
+    <h3 style="margin:0 0 16px;text-align:center;color:#0f172a;">دخول نظام مصنع حوا</h3>
+    <input id="hawa-user" type="text" placeholder="اسم المستخدم" required style="width:100%;padding:10px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
+    <input id="hawa-pass" type="password" placeholder="كلمة المرور" required style="width:100%;padding:10px;margin-bottom:14px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
+    <button type="submit" style="width:100%;padding:11px;background:#0f172a;color:#fff;border:0;border-radius:8px;cursor:pointer;font-size:15px;">دخول</button>
+    <p id="hawa-login-error" style="color:#dc2626;font-size:13px;margin:10px 0 0;display:none;text-align:center;">البيانات غلط</p>
+  </form>
+</div>
+
+<script>
+(function () {
+  const AUTH_KEY = "hawa_app_auth_v1";
+  const SESSION_KEY = "hawa_auth_ok";
+
+  const screen = document.getElementById("hawa-login-screen");
+  const form = document.getElementById("hawa-login-form");
+  const err = document.getElementById("hawa-login-error");
+
+  // قراءة الإعدادات المحفوظة (من الإعدادات / السحابة)
+  function getAuthConfig() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        return {
+          enabled: saved.enabled !== false, // شغال افتراضياً إلا لو مقفول
+          user: saved.user || saved.username || "admin",
+          pass: saved.pass || saved.password || "1234"
+        };
+      }
+    } catch {}
+    return { enabled: true, user: "admin", pass: "1234" };
+  }
+
+  const config = getAuthConfig();
+
+  // لو القفل مقفول من الإعدادات أو المستخدم سجل دخول بالفعل
+  if (!config.enabled || sessionStorage.getItem(SESSION_KEY) === "1") {
+    screen.remove();
+    return;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const current = getAuthConfig();
+    const u = document.getElementById("hawa-user").value.trim();
+    const p = document.getElementById("hawa-pass").value;
+
+    if (u === current.user && p === current.pass) {
+      sessionStorage.setItem(SESSION_KEY, "1");
+      screen.remove();
+    } else {
+      err.style.display = "block";
+    }
+  });
+})();
+</script>
 <script src="hawa-sync.js"></script>
     <script src="app.js"></script>
 </body>

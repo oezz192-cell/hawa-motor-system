@@ -390,6 +390,11 @@
 
         <form class="form-grid" id="pkg-form" onsubmit="handleAddRecord(event)">
           <div class="field">
+            <label for="pkg-order">رقم الطلبية (من المخازن)</label>
+            <select id="pkg-order" onchange="applyOrderModel()"></select>
+          </div>
+
+          <div class="field">
             <label for="pkg-model">الموديل</label>
             <select id="pkg-model" onchange="refreshIntel()" required></select>
           </div>
@@ -471,6 +476,7 @@
                 <tr>
                   <th>ID</th>
                   <th>التاريخ</th>
+                  <th>رقم الطلبية</th>
                   <th>بداية التشغيل</th>
                   <th>نهاية التشغيل</th>
                   <th>الموديل</th>
@@ -563,6 +569,7 @@ const packagingGoal = targets.packaging || 500;
     const PKG_KEY = 'packagingRecords';
     const ASSEMBLY_KEY = 'assemblyRecords';
     const SERIALS_KEY = 'hawa_engine_serials_v1';
+    const ORDERS_KEY = 'warehouseOrders';
     const TARGET_KEY = 'dailyTarget';
 
     let activeTab = 'daily';
@@ -601,9 +608,44 @@ const packagingGoal = targets.packaging || 500;
       showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
     }
 
+    function getWarehouseOrders() {
+      const orders = loadJson(ORDERS_KEY, []);
+      return Array.isArray(orders) ? orders : [];
+    }
+
+    function renderOrderSelect(selectId = 'pkg-order', selectedVal = '') {
+      const el = document.getElementById(selectId);
+      if (!el) return;
+      const orders = getWarehouseOrders();
+      const options = [
+        '<option value="">— اختر رقم الطلبية (اختياري) —</option>',
+        ...orders
+          .filter(o => o && o.orderNumber)
+          .map(o => {
+            const num = String(o.orderNumber);
+            const label = o.model ? `${num} (${o.model})` : num;
+            const sel = num === String(selectedVal) ? 'selected' : '';
+            return `<option value="${escapeHtml(num)}" data-model="${escapeHtml(o.model || '')}" ${sel}>${escapeHtml(label)}</option>`;
+          })
+      ];
+      el.innerHTML = options.join('');
+    }
+
+    function applyOrderModel() {
+      const orderEl = document.getElementById('pkg-order');
+      const opt = orderEl?.selectedOptions?.[0];
+      const model = opt?.dataset?.model;
+      if (model && MODELS.includes(model)) {
+        document.getElementById('pkg-model').value = model;
+        refreshIntel();
+      }
+    }
+
     function initSelectors() {
       document.getElementById('pkg-model').innerHTML =
         MODELS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+
+      renderOrderSelect('pkg-order');
 
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('pkg-date').value = today;
@@ -666,6 +708,7 @@ const packagingGoal = targets.packaging || 500;
     function handleAddRecord(e) {
       e.preventDefault();
       const date = document.getElementById('pkg-date').value;
+      const orderNumber = document.getElementById('pkg-order').value.trim();
       const model = document.getElementById('pkg-model').value;
       const startTime = document.getElementById('pkg-start').value;
       const endTime = document.getElementById('pkg-end').value;
@@ -676,10 +719,11 @@ const packagingGoal = targets.packaging || 500;
 
       const records = loadJson(PKG_KEY, []);
       const id = 'PK-' + Date.now().toString().slice(-6);
-      records.unshift({ id, date, startTime, endTime, model, qty, notes });
+      records.unshift({ id, date, orderNumber, startTime, endTime, model, qty, notes });
       saveJson(PKG_KEY, records);
 
       lastFlashId = id;
+      document.getElementById('pkg-order').value = '';
       document.getElementById('pkg-qty').value = '';
       document.getElementById('pkg-notes').value = '';
       showToast(`تم حفظ حركة التغليف ${id}`);
@@ -703,7 +747,7 @@ const packagingGoal = targets.packaging || 500;
       const shown = showAllDays ? records : dayRecords;
       const tbody = document.getElementById('daily-tbody');
       if (!shown.length) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:26px;">لا توجد عمليات تغليف مسجلة لهذا اليوم بعد</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:26px;">لا توجد عمليات تغليف مسجلة لهذا اليوم بعد</td></tr>';
         refreshIntel();
         return;
       }
@@ -714,6 +758,7 @@ const packagingGoal = targets.packaging || 500;
           <tr class="${flash}">
             <td><strong>${escapeHtml(r.id)}</strong></td>
             <td>${escapeHtml(r.date)}</td>
+            <td><strong>${escapeHtml(r.orderNumber || '-')}</strong></td>
             <td>${escapeHtml(r.startTime || '-')}</td>
             <td>${escapeHtml(r.endTime || '-')}</td>
             <td>${escapeHtml(r.model)}</td>
@@ -813,6 +858,7 @@ const packagingGoal = targets.packaging || 500;
     }
 
     function renderAll() {
+      renderOrderSelect('pkg-order', document.getElementById('pkg-order')?.value || '');
       renderDaily();
       if (activeTab === 'analysis') renderAnalysis();
     }
@@ -822,8 +868,24 @@ const packagingGoal = targets.packaging || 500;
       const r = records.find(x => x.id === id);
       if (!r) return;
 
+      const orders = getWarehouseOrders();
+      const orderOptions = [
+        '<option value="">— بدون طلبية —</option>',
+        ...orders
+          .filter(o => o && o.orderNumber)
+          .map(o => {
+            const num = String(o.orderNumber);
+            const sel = num === String(r.orderNumber || '') ? 'selected' : '';
+            return `<option value="${escapeHtml(num)}" ${sel}>${escapeHtml(num)}</option>`;
+          })
+      ].join('');
+
       document.getElementById('modal-body').innerHTML = `
         <form onsubmit="saveEdit(event, '${id}')" class="form-grid">
+          <div class="field">
+            <label>رقم الطلبية</label>
+            <select id="ed-order">${orderOptions}</select>
+          </div>
           <div class="field">
             <label>الموديل</label>
             <select id="ed-model">
@@ -860,6 +922,7 @@ const packagingGoal = targets.packaging || 500;
       const idx = records.findIndex(x => x.id === id);
       if (idx === -1) return;
 
+      records[idx].orderNumber = document.getElementById('ed-order').value.trim();
       records[idx].model = document.getElementById('ed-model').value;
       records[idx].startTime = document.getElementById('ed-start').value;
       records[idx].endTime = document.getElementById('ed-end').value;
@@ -895,10 +958,10 @@ const packagingGoal = targets.packaging || 500;
           return true;
         });
         if (!rows.length) { showToast('لا توجد سجلات للتصدير'); return; }
-        const headers = ['ID', 'التاريخ', 'بداية التشغيل', 'نهاية التشغيل', 'الموديل', 'الإنتاج', 'الملاحظات'];
+        const headers = ['ID', 'التاريخ', 'رقم الطلبية', 'بداية التشغيل', 'نهاية التشغيل', 'الموديل', 'الإنتاج', 'الملاحظات'];
         const lines = [
           headers.join(','),
-          ...rows.map(r => [r.id, r.date, r.startTime, r.endTime, r.model, r.qty, r.notes]
+          ...rows.map(r => [r.id, r.date, r.orderNumber || '', r.startTime, r.endTime, r.model, r.qty, r.notes]
             .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
         ];
         downloadCsv(lines.join('\n'), 'packaging_daily.csv');
@@ -925,6 +988,10 @@ const packagingGoal = targets.packaging || 500;
       URL.revokeObjectURL(url);
       showToast('تم تصدير ملف Excel');
     }
+
+    window.addEventListener('hawa:synced', () => {
+      renderAll();
+    });
 
     initSelectors();
     renderAll();

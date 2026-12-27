@@ -204,6 +204,15 @@
       transition: border-color var(--transition), background var(--transition);
     }
     .field input:focus, .field select:focus { border-color: var(--teal); background: #fff; }
+    .party-row { display: flex; gap: 6px; align-items: stretch; }
+    .party-row select { flex: 1; }
+    .btn-add-party {
+      padding: 0 12px;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1;
+      justify-content: center;
+    }
 
     .toolbar {
       display: flex;
@@ -391,8 +400,10 @@
 
               <div class="field">
                 <label for="s-party">جهة الاستلام / العميل</label>
-                <input type="text" id="s-party" list="parties-datalist" placeholder="مثال: مخازن البرادعي" required />
-                <datalist id="parties-datalist"></datalist>
+                <div class="party-row">
+                  <select id="s-party" required></select>
+                  <button type="button" class="btn btn-teal btn-add-party" onclick="addNewParty()" title="إضافة جهة استلام جديدة">+</button>
+                </div>
               </div>
 
               <div class="field">
@@ -536,8 +547,14 @@
         'VR 150-3A', 'VR 250 L', 'VR 150-3',
         'CBF-150', 'CBF-200'
     ];
+    const DEFAULT_PARTIES = [
+      'خط تجميع موتوسيكل',
+      'مخازن جمعة',
+      'مخازن برادعي'
+    ];
     const SALES_KEY = 'salesRecords';
     const MODELS_KEY = 'warehouseModels';
+    const PARTIES_KEY = 'hawa_sales_parties_v1';
     const todayISO = new Date().toISOString().split('T')[0];
     let lastFlashId = null;
 
@@ -559,12 +576,48 @@
       return  DEFAULT_MODELS;
     }
 
+    function getPartiesList(rows = []) {
+      const saved = loadJson(PARTIES_KEY, []);
+      const fromRows = rows.map(r => r.party).filter(Boolean);
+      const merged = [...DEFAULT_PARTIES];
+      [...(Array.isArray(saved) ? saved : []), ...fromRows].forEach(p => {
+        const clean = String(p || '').trim();
+        if (clean && !merged.includes(clean)) merged.push(clean);
+      });
+      return merged;
+    }
+
+    function renderPartySelect(rows = [], selectedVal = '') {
+      const sel = document.getElementById('s-party');
+      if (!sel) return;
+      const parties = getPartiesList(rows);
+      const current = selectedVal || sel.value || DEFAULT_PARTIES[0];
+      sel.innerHTML = parties.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+      sel.value = parties.includes(current) ? current : DEFAULT_PARTIES[0];
+    }
+
+    function addNewParty() {
+      const name = prompt('اكتبي اسم جهة الاستلام الجديدة:');
+      if (!name) return;
+      const clean = name.trim();
+      if (!clean) return;
+      const saved = loadJson(PARTIES_KEY, []);
+      const list = Array.isArray(saved) ? [...saved] : [];
+      if (!DEFAULT_PARTIES.includes(clean) && !list.includes(clean)) {
+        list.push(clean);
+        saveJson(PARTIES_KEY, list);
+      }
+      renderPartySelect(loadJson(SALES_KEY, []), clean);
+      toast(`تمت إضافة ${clean}`);
+    }
+
     function initPage() {
       const models = getModels();
       const opts = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
       document.getElementById('s-model').innerHTML = opts;
       document.getElementById('ed-model').innerHTML = opts;
       document.getElementById('m-filter').innerHTML = '<option value="ALL">الكل</option>' + opts;
+      renderPartySelect(loadJson(SALES_KEY, []));
 
       ['s-date', 'exp-from', 'exp-to', 'm-from', 'm-to', 'p-from', 'p-to'].forEach(id => {
         document.getElementById(id).value = todayISO;
@@ -583,8 +636,8 @@
     }
 
     function refreshPartyFilters(rows) {
-      const parties = [...new Set(rows.map(r => r.party).filter(Boolean))];
-      document.getElementById('parties-datalist').innerHTML = parties.map(p => `<option value="${esc(p)}"></option>`).join('');
+      const parties = getPartiesList(rows);
+      renderPartySelect(rows);
       const sel = document.getElementById('p-filter');
       const cur = sel.value || 'ALL';
       sel.innerHTML = '<option value="ALL">الكل</option>' + parties.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
