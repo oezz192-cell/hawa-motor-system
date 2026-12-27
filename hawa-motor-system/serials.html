@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تكويد وإدارة أرقام المواتير — نظام إدارة مصنع حوا</title>
+  <style>
+    :root {
+      --bg-page: #eaf2f8;
+      --bg-card: #ffffff;
+      --bg-soft: #f4f8fb;
+      --text-main: #12263a;
+      --text-muted: #5a7184;
+      --border: #d5e2ec;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --accent-soft: #fffbeb;
+      --blue: #1d6fa5;
+      --blue-soft: #eaf4fb;
+      --green: #167c56;
+      --green-soft: #e7f6f0;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 6px 20px rgba(18, 38, 58, 0.06);
+      --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    .app-shell {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(217, 119, 6, 0.25);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    .brand-titles h1 { margin: 0; font-size: 17px; font-weight: 800; }
+    .brand-titles p { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
+    }
+
+    .btn:hover { transform: translateY(-1.5px); box-shadow: 0 6px 14px rgba(18, 38, 58, 0.1); }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-blue { background: var(--blue-soft); color: var(--blue); border-color: rgba(29, 111, 165, 0.25); }
+    .btn-green { background: var(--green-soft); color: var(--green); border-color: rgba(22, 124, 86, 0.25); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 365px 1fr;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-right { padding: 14px; gap: 10px; overflow-y: auto; }
+    .panel-left { padding: 12px; gap: 10px; }
+
+    .card-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-box.scan-box {
+      border-right: 4px solid var(--accent);
+      background: #fffdf7;
+    }
+
+    .box-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .field label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 3px; }
+    .field input, .field select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .check-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .check-inline input { width: auto; margin: 0; }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .kpi-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .kpi-card.blue { border-right-color: var(--blue); }
+    .kpi-card.green { border-right-color: var(--green); }
+    .kpi-card.red { border-right-color: var(--red); }
+
+    .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+    .kpi-value { font-size: 17px; font-weight: 800; margin-top: 2px; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .toolbar input[type="search"], .toolbar select {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
+    .toolbar input[type="search"] { flex: 1; min-width: 210px; }
+
+    .deficit-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--red-soft);
+      border: 1px solid rgba(185, 28, 28, 0.2);
+      color: var(--red);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .table-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: right; }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f1f6fa;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 800;
+      white-space: nowrap;
+      z-index: 1;
+    }
+    tbody td { padding: 8px 10px; border-bottom: 1px solid #edf2f7; white-space: nowrap; }
+    tbody tr:hover { background: #f8fbfe; }
+    tbody tr.flash-row { animation: flashRow 900ms ease; }
+
+    @keyframes flashRow {
+      0% { background: #fef3c7; }
+      100% { background: transparent; }
+    }
+
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .export-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .export-group input[type="date"] {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 38, 58, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      background: #12263a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: var(--transition);
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    @media (max-width: 980px) {
+      html, body { height: auto; overflow: auto; }
+      .workspace { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-badge">⚡</div>
+        <div class="brand-titles">
+          <h1>تكويد وإدارة أرقام المواتير</h1>
+          <p>المسح الضوئي المباشر، تكويد المدى، وكشف نواقص المخازن</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-sm" onclick="openSheetsSettings()">إعدادات Google Sheets</button>
+        <a class="btn btn-sm" href="index.html">العودة للرئيسية</a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- اليمين: الإدخال والسكانر والمدى -->
+      <section class="panel panel-right">
+        <div class="card-box scan-box">
+          <div class="box-title">
+            <span>الماسح الضوئي المباشر</span>
+            <span class="status-pill" id="scan-status">جاهز للمسح</span>
+          </div>
+          <div class="field">
+            <label for="scanner-input">مرّر الهاند سكانر (يسجّل تلقائياً بدون Enter)</label>
+            <input type="text" id="scanner-input" placeholder="اضغط هنا وامسح الباركود..." autocomplete="off" oninput="handleScanInput()" />
+          </div>
+          <label class="check-inline">
+            <input type="checkbox" id="dedup-toggle" checked />
+            تصحيح تكرار القارئ (تجاهل التكرار خلال 3 ثوانٍ)
+          </label>
+        </div>
+
+        <form class="card-box" onsubmit="handleManualAdd(event)">
+          <div class="box-title"><span>إدخال يدوي وتكويد</span></div>
+          <div class="row-2">
+            <div class="field">
+              <label for="serial-model">الموديل</label>
+              <select id="serial-model" onchange="refreshOrderHint()"></select>
+            </div>
+            <div class="field">
+              <label for="serial-order">رقم الطلبية</label>
+              <input type="text" id="serial-order" list="orders-datalist" placeholder="مثال: 006" required />
+              <datalist id="orders-datalist"></datalist>
+            </div>
+          </div>
+          <div class="field">
+            <label for="serial-number">رقم الموتور</label>
+            <input type="text" id="serial-number" placeholder="اكتب رقم الموتور يدوياً..." oninput="autoFillFromSerial()" required />
+          </div>
+          <div class="field">
+            <label for="serial-notes">ملاحظات</label>
+            <input type="text" id="serial-notes" placeholder="أي ملاحظات إضافية (اختياري)" />
+          </div>
+          <div id="order-match-hint" style="font-size:11.5px; color:var(--text-muted);"></div>
+          <button type="submit" class="btn btn-accent" style="justify-content:center;">حفظ وتكويد</button>
+        </form>
+
+        <form class="card-box" onsubmit="handleRangeAdd(event)">
+          <div class="box-title"><span>تكويد دفعة (مدى متسلسل)</span></div>
+          <div class="row-2">
+            <div class="field">
+              <label for="range-start">من رقم</label>
+              <input type="number" id="range-start" placeholder="390099300" required />
+            </div>
+            <div class="field">
+              <label for="range-end">إلى رقم</label>
+              <input type="number" id="range-end" placeholder="390099310" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-blue" style="justify-content:center;">تكويد المدى بالكامل</button>
+        </form>
+      </section>
+
+      <!-- الشمال: KPIs + بحث + نواقص + جدول + تصدير -->
+      <section class="panel panel-left">
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">إجمالي السيريالات</div>
+            <div class="kpi-value" id="kpi-total">0</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">مسجلة اليوم</div>
+            <div class="kpi-value" id="kpi-today">0</div>
+          </div>
+          <div class="kpi-card blue">
+            <div class="kpi-label">طلبيات ناقصة</div>
+            <div class="kpi-value" id="kpi-deficit-orders">0</div>
+          </div>
+          <div class="kpi-card red">
+            <div class="kpi-label">إجمالي الأرقام الناقصة</div>
+            <div class="kpi-value" id="kpi-deficit-qty">0</div>
+          </div>
+        </div>
+
+        <div class="deficit-banner" id="deficit-banner">
+          <span id="deficit-text">لا توجد طلبيات ناقصة حالياً</span>
+          <button class="btn btn-sm" onclick="refreshDeficits()">تحديث الطلبيات</button>
+        </div>
+
+        <div class="toolbar">
+          <input type="search" id="search-serial" placeholder="بحث فوري برقم الموتور، الطلبية، الموديل، أو الملاحظات..." oninput="renderSerials()" />
+          <select id="filter-model" onchange="renderSerials()">
+            <option value="ALL">الموديل: الكل</option>
+          </select>
+          <button class="btn btn-sm" onclick="resetFilters()">كل السجلات</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>رقم الموتور</th>
+                <th>الموديل</th>
+                <th>رقم الطلبية</th>
+                <th>ملاحظات</th>
+                <th>تاريخ ووقت المسح</th>
+                <th>تعديل و حذف</th>
+              </tr>
+            </thead>
+            <tbody id="serials-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="footer-bar">
+          <div id="shown-count">إجمالي المعروض: 0 رقم موتور</div>
+          <div class="export-group">
+            <span>تصدير من:</span>
+            <input type="date" id="exp-from" />
+            <span>إلى:</span>
+            <input type="date" id="exp-to" />
+            <button class="btn btn-green btn-sm" onclick="exportExcel()">تصدير Excel</button>
+            <button class="btn btn-blue btn-sm" onclick="pushToGoogleSheets()">رفع إلى Google Sheets</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" onclick="closeModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <h3 id="modal-title" style="margin:0; font-size:15px;"></h3>
+        <button class="btn btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+   const MODELS = [
+        'HJ 150-4', 'HJ 150-3', 'HJ 150-3A',
+        'DY150-2B', 'DY 150-2D', 'DY 150-40A', 'DY 150-4A', 'DY 150-2A',
+        'VR 150-3A', 'VR 250 L', 'VR 150-3',
+        'CBF-150', 'CBF-200'
+    ];
+    const SERIALS_KEY = 'hawa_engine_serials_v1';
+    const WAREHOUSE_KEY = 'warehouseOrders';
+    const WAREHOUSE_MODELS_KEY = 'warehouseModels';
+    const SHEETS_URL_KEY = 'hawa_google_sheets_webhook';
+
+    let lastFlashSerial = null;
+    let scanTimer = null;
+    let lastScanned = { value: '', time: 0 };
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function formatNow() {
+      const d = new Date();
+      const iso = d.toISOString().split('T')[0];
+      const time = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      return { iso, label: `${time} | ${iso}` };
+    }
+
+    // استخراج الجزء النصي (إن وجد) والجزء الرقمي من كود البداية أو النهاية أو رقم الموتور
+    function splitPrefixAndNumber(val) {
+      const str = String(val || '').trim();
+      const match = str.match(/^(.*?)(\d+)$/);
+      if (!match) return null;
+      return { prefix: match[1].trim(), num: Number(match[2]) };
+    }
+
+    // البحث التلقائي عن الطلبية والموديل في المخزن باستخدام codeStart و codeEnd
+    function findWarehouseOrderBySerial(serial) {
+      const clean = String(serial || '').trim();
+      if (!clean) return null;
+      const orders = loadJson(WAREHOUSE_KEY, []);
+      const serialParts = splitPrefixAndNumber(clean);
+
+      for (const o of orders) {
+        const orderNumber = String(o.orderNumber ?? o.orderNo ?? o.orderCode ?? o.id ?? '').trim();
+        const model = String(o.model ?? '').trim();
+
+        // قراءة كود البداية وكود النهاية من المخزن
+        const fromRaw = o.codeStart ?? o.serialFrom ?? o.rangeFrom ?? o.startSerial ?? o.fromSerial ?? o.from;
+        const toRaw = o.codeEnd ?? o.serialTo ?? o.rangeTo ?? o.endSerial ?? o.toSerial ?? o.to;
+
+        if (fromRaw !== undefined && fromRaw !== '' && toRaw !== undefined && toRaw !== '') {
+          const fromParts = splitPrefixAndNumber(fromRaw);
+          const toParts = splitPrefixAndNumber(toRaw);
+
+          if (serialParts && fromParts && toParts) {
+            if (fromParts.prefix.toLowerCase() === toParts.prefix.toLowerCase() &&
+                serialParts.prefix.toLowerCase() === fromParts.prefix.toLowerCase()) {
+              const minN = Math.min(fromParts.num, toParts.num);
+              const maxN = Math.max(fromParts.num, toParts.num);
+              if (serialParts.num >= minN && serialParts.num <= maxN) {
+                return { orderNumber, model };
+              }
+            } else if (serialParts.prefix === '' && fromParts.prefix === '' && toParts.prefix === '') {
+              const minN = Math.min(fromParts.num, toParts.num);
+              const maxN = Math.max(fromParts.num, toParts.num);
+              if (serialParts.num >= minN && serialParts.num <= maxN) {
+                return { orderNumber, model };
+              }
+            }
+          } else {
+            const fromStr = String(fromRaw).trim();
+            const toStr = String(toRaw).trim();
+            if (clean >= fromStr && clean <= toStr) {
+              return { orderNumber, model };
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    // التأكد من وجود الموديل داخل قائمة الاختيار وإضافته لو تم إضافته من صفحة المخازن
+    function ensureModelOption(modelName) {
+      if (!modelName) return;
+      const sel = document.getElementById('serial-model');
+      if (![...sel.options].some(opt => opt.value === modelName)) {
+        const opt = document.createElement('option');
+        opt.value = modelName;
+        opt.textContent = modelName;
+        sel.appendChild(opt);
+      }
+      sel.value = modelName;
+    }
+
+    // تعبئة رقم الطلبية والموديل تلقائياً عند الكتابة في الإدخال اليدوي
+    function autoFillFromSerial() {
+      const val = document.getElementById('serial-number').value.trim();
+      const hint = document.getElementById('order-match-hint');
+      if (!val) {
+        refreshOrderHint();
+        return;
+      }
+      const match = findWarehouseOrderBySerial(val);
+      if (match) {
+        if (match.orderNumber) {
+          document.getElementById('serial-order').value = match.orderNumber;
+        }
+        if (match.model) {
+          ensureModelOption(match.model);
+        }
+        hint.style.color = 'var(--green)';
+        hint.textContent = `تم الربط تلقائياً: طلبية رقم (${match.orderNumber || '-'}) — موديل (${match.model || '-'})`;
+      } else {
+        hint.style.color = 'var(--text-muted)';
+        hint.textContent = 'هذا الرقم غير موجود ضمن نطاق أي طلبية مسجلة في المخزن حالياً.';
+      }
+    }
+
+    function getAllModels() {
+      const whModels = loadJson(WAREHOUSE_MODELS_KEY, []);
+      return [...new Set([...MODELS, ...(Array.isArray(whModels) ? whModels : [])])];
+    }
+
+    function initPage() {
+      const allModels = getAllModels();
+      const sel = document.getElementById('serial-model');
+      const filter = document.getElementById('filter-model');
+      sel.innerHTML = allModels.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      filter.innerHTML = '<option value="ALL">الموديل: الكل</option>' +
+        allModels.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+
+      const orders = loadJson(WAREHOUSE_KEY, []);
+      const dl = document.getElementById('orders-datalist');
+      const orderNums = [...new Set(orders.map(o => o.orderNumber || o.id).filter(Boolean))];
+      dl.innerHTML = orderNums.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('exp-to').value = today;
+      document.getElementById('exp-from').value = new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0];
+
+      refreshOrderHint();
+      refreshDeficits();
+      renderSerials();
+    }
+
+    function refreshOrderHint() {
+      const model = document.getElementById('serial-model').value;
+      const orders = loadJson(WAREHOUSE_KEY, []);
+      const matching = orders.filter(o => o.model === model);
+      const total = matching.reduce((s, o) => s + (Number(o.qty) || 0), 0);
+      const hint = document.getElementById('order-match-hint');
+      hint.style.color = 'var(--text-muted)';
+      hint.textContent = matching.length
+        ? `الرصيد المسجل للموديل في المخزن: ${total} وحدة (${matching.length} طلبية)`
+        : 'لا توجد طلبيات مسجلة لهذا الموديل في المخزن بعد.';
+    }
+
+    function addSerialRecord(serial, model, orderNumber, notes) {
+      const cleanSerial = String(serial || '').trim();
+      if (!cleanSerial) return { ok: false, reason: 'empty' };
+
+      const list = loadJson(SERIALS_KEY, []);
+      if (list.some(item => item.serial === cleanSerial)) {
+        return { ok: false, reason: 'duplicate' };
+      }
+
+      const now = formatNow();
+      list.unshift({
+        serial: cleanSerial,
+        model: model || document.getElementById('serial-model').value,
+        orderNumber: String(orderNumber || document.getElementById('serial-order').value || '').trim(),
+        notes: String(notes ?? document.getElementById('serial-notes')?.value ?? '').trim(),
+        date: now.iso,
+        timestamp: now.label
+      });
+      saveJson(SERIALS_KEY, list);
+      lastFlashSerial = cleanSerial;
+      return { ok: true };
+    }
+
+    function handleScanInput() {
+      const input = document.getElementById('scanner-input');
+      clearTimeout(scanTimer);
+      scanTimer = setTimeout(() => {
+        const val = input.value.trim();
+        if (!val) return;
+        input.value = '';
+
+        const dedup = document.getElementById('dedup-toggle').checked;
+        const nowMs = Date.now();
+        if (dedup && lastScanned.value === val && (nowMs - lastScanned.time) < 3000) {
+          showToast('تم تجاهل تكرار القارئ تلقائياً');
+          return;
+        }
+        lastScanned = { value: val, time: nowMs };
+
+        // مطابقة تلقائية مع المخزن (codeStart -> codeEnd) عند المسح بالسكانر
+        const match = findWarehouseOrderBySerial(val);
+        if (match) {
+          if (match.orderNumber) document.getElementById('serial-order').value = match.orderNumber;
+          if (match.model) ensureModelOption(match.model);
+        }
+
+        const res = addSerialRecord(
+          val,
+          match ? match.model : undefined,
+          match ? match.orderNumber : undefined
+        );
+        if (!res.ok) {
+          showToast(res.reason === 'duplicate' ? `الرقم ${val} مسجل مسبقاً` : 'رقم غير صالح');
+          return;
+        }
+        showToast(
+          match
+            ? `تم مسح ${val} — طلبية ${match.orderNumber} (${match.model})`
+            : `تم مسح وتكويد ${val} (غير مرتبط بطلبية)`
+        );
+        refreshDeficits();
+        renderSerials();
+      }, 120);
+    }
+
+    function handleManualAdd(e) {
+      e.preventDefault();
+      const model = document.getElementById('serial-model').value;
+      const orderNum = document.getElementById('serial-order').value.trim();
+      const serial = document.getElementById('serial-number').value.trim();
+      const notes = document.getElementById('serial-notes').value.trim();
+
+      const res = addSerialRecord(serial, model, orderNum, notes);
+      if (!res.ok) {
+        showToast(res.reason === 'duplicate' ? 'هذا الرقم مسجل بالفعل' : 'أدخل رقم الموتور');
+        return;
+      }
+      document.getElementById('serial-number').value = '';
+      document.getElementById('serial-notes').value = '';
+      refreshOrderHint();
+      showToast(`تم تكويد ${serial}`);
+      refreshDeficits();
+      renderSerials();
+    }
+
+    function handleRangeAdd(e) {
+      e.preventDefault();
+      const start = Number(document.getElementById('range-start').value);
+      const end = Number(document.getElementById('range-end').value);
+      if (isNaN(start) || isNaN(end) || end < start) {
+        showToast('تأكد من صحة المدى (من / إلى)');
+        return;
+      }
+      if (end - start > 1000) {
+        showToast('الحد الأقصى للدفعة الواحدة 1000 رقم');
+        return;
+      }
+      const model = document.getElementById('serial-model').value;
+      const orderNum = document.getElementById('serial-order').value.trim();
+      const notes = document.getElementById('serial-notes').value.trim();
+      let added = 0;
+      for (let n = start; n <= end; n++) {
+        if (addSerialRecord(String(n), model, orderNum, notes).ok) added++;
+      }
+      showToast(`تم تكويد ${added} رقم جديد`);
+      refreshDeficits();
+      renderSerials();
+    }
+
+    function refreshDeficits() {
+      const orders = loadJson(WAREHOUSE_KEY, []);
+      const serials = loadJson(SERIALS_KEY, []);
+      const countByOrder = {};
+      serials.forEach(s => {
+        if (!s.orderNumber) return;
+        countByOrder[s.orderNumber] = (countByOrder[s.orderNumber] || 0) + 1;
+      });
+
+      let deficitOrders = 0;
+      let deficitQty = 0;
+      orders.forEach(o => {
+        const key = o.orderNumber || o.id;
+        const target = Number(o.qty) || 0;
+        const scanned = countByOrder[key] || 0;
+        if (target > scanned) {
+          deficitOrders++;
+          deficitQty += (target - scanned);
+        }
+      });
+
+      document.getElementById('kpi-deficit-orders').textContent = deficitOrders;
+      document.getElementById('kpi-deficit-qty').textContent = deficitQty;
+      document.getElementById('deficit-text').textContent = deficitOrders > 0
+        ? `${deficitOrders} طلبية ناقصة (${deficitQty} رقم ناقص مقارنة بالمخزن)`
+        : 'لا توجد طلبيات ناقصة حالياً (أو أضف طلبيات من المخازن)';
+    }
+
+    function renderSerials() {
+      const serials = loadJson(SERIALS_KEY, []);
+      const q = (document.getElementById('search-serial').value || '').trim().toLowerCase();
+      const modelFilter = document.getElementById('filter-model').value;
+      const today = new Date().toISOString().split('T')[0];
+
+      document.getElementById('kpi-total').textContent = serials.length;
+      document.getElementById('kpi-today').textContent = serials.filter(s => s.date === today).length;
+
+      const filtered = serials.filter(s => {
+        if (modelFilter !== 'ALL' && s.model !== modelFilter) return false;
+        if (!q) return true;
+        return [s.serial, s.model, s.orderNumber, s.notes].some(v => String(v || '').toLowerCase().includes(q));
+      });
+
+      document.getElementById('shown-count').textContent = `إجمالي المعروض: ${filtered.length} رقم موتور`;
+
+      const tbody = document.getElementById('serials-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:26px;">لا توجد أرقام مواتير مسجلة بعد — ابدأ بالمسح أو الإدخال من اليمين</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((s, i) => {
+        const flash = lastFlashSerial === s.serial ? 'flash-row' : '';
+        return `
+          <tr class="${flash}">
+            <td>${i + 1}</td>
+            <td><strong>${escapeHtml(s.serial)}</strong></td>
+            <td>${escapeHtml(s.model)}</td>
+            <td>${escapeHtml(s.orderNumber || '-')}</td>
+            <td>${escapeHtml(s.notes || '-')}</td>
+            <td>${escapeHtml(s.timestamp || '-')}</td>
+            <td>
+              <button class="btn btn-sm" onclick="openEditSerial('${escapeHtml(s.serial)}')">تعديل</button>
+              <button class="btn btn-sm" style="color:var(--red);" onclick="deleteSerial('${escapeHtml(s.serial)}')">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lastFlashSerial = null;
+    }
+
+    function resetFilters() {
+      document.getElementById('search-serial').value = '';
+      document.getElementById('filter-model').value = 'ALL';
+      renderSerials();
+    }
+
+    function openEditSerial(serialNum) {
+      const list = loadJson(SERIALS_KEY, []);
+      const item = list.find(s => s.serial === serialNum);
+      if (!item) return;
+
+      const allModels = getAllModels();
+      document.getElementById('modal-title').textContent = `تعديل رقم الموتور — ${serialNum}`;
+      document.getElementById('modal-body').innerHTML = `
+        <form onsubmit="saveEditSerial(event, '${escapeHtml(serialNum)}')" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="field">
+            <label>رقم الطلبية</label>
+            <input type="text" id="ed-order" value="${escapeHtml(item.orderNumber || '')}" />
+          </div>
+          <div class="field">
+            <label>الموديل</label>
+            <select id="ed-model">
+              ${allModels.map(m => `<option value="${escapeHtml(m)}" ${m === item.model ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>ملاحظات</label>
+            <input type="text" id="ed-notes" value="${escapeHtml(item.notes || '')}" placeholder="أي ملاحظات إضافية (اختياري)" />
+          </div>
+          <button type="submit" class="btn btn-accent" style="justify-content:center;">حفظ التعديل</button>
+        </form>
+      `;
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+
+    function saveEditSerial(e, serialNum) {
+      e.preventDefault();
+      const list = loadJson(SERIALS_KEY, []);
+      const idx = list.findIndex(s => s.serial === serialNum);
+      if (idx === -1) return;
+      list[idx].orderNumber = document.getElementById('ed-order').value.trim();
+      list[idx].model = document.getElementById('ed-model').value;
+      list[idx].notes = document.getElementById('ed-notes').value.trim();
+      saveJson(SERIALS_KEY, list);
+      lastFlashSerial = serialNum;
+      closeModal();
+      showToast('تم تحديث السجل');
+      refreshDeficits();
+      renderSerials();
+    }
+
+    function deleteSerial(serialNum) {
+      if (!confirm(`حذف رقم الموتور ${serialNum}؟`)) return;
+      const list = loadJson(SERIALS_KEY, []).filter(s => s.serial !== serialNum);
+      saveJson(SERIALS_KEY, list);
+      showToast('تم الحذف');
+      refreshDeficits();
+      renderSerials();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.remove('open');
+    }
+
+    function getExportRows() {
+      const from = document.getElementById('exp-from').value;
+      const to = document.getElementById('exp-to').value;
+      return loadJson(SERIALS_KEY, []).filter(s => {
+        if (from && s.date < from) return false;
+        if (to && s.date > to) return false;
+        return true;
+      });
+    }
+
+    function exportExcel() {
+      const rows = getExportRows();
+      if (!rows.length) {
+        showToast('لا توجد سجلات في الفترة المحددة');
+        return;
+      }
+      const headers = ['رقم الموتور', 'الموديل', 'رقم الطلبية', 'ملاحظات', 'تاريخ ووقت المسح'];
+      const lines = [
+        headers.join(','),
+        ...rows.map(r => [r.serial, r.model, r.orderNumber, r.notes || '', r.timestamp]
+          .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'engine_serials.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف Excel');
+    }
+
+    function openSheetsSettings() {
+      const current = localStorage.getItem(SHEETS_URL_KEY) || '';
+      document.getElementById('modal-title').textContent = 'ربط Google Sheets (Apps Script Web App)';
+      document.getElementById('modal-body').innerHTML = `
+        <div class="field">
+          <label>رابط Web App URL</label>
+          <input type="url" id="sheets-url-input" value="${escapeHtml(current)}" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <button class="btn btn-green" onclick="saveSheetsUrl()">حفظ الرابط</button>
+      `;
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+
+    function saveSheetsUrl() {
+      const url = document.getElementById('sheets-url-input').value.trim();
+      localStorage.setItem(SHEETS_URL_KEY, url);
+      closeModal();
+      showToast('تم حفظ رابط Google Sheets');
+    }
+
+    async function pushToGoogleSheets() {
+      const rows = getExportRows();
+      if (!rows.length) {
+        showToast('لا توجد سجلات للرفع');
+        return;
+      }
+      const url = localStorage.getItem(SHEETS_URL_KEY) || '';
+      if (!url) {
+        openSheetsSettings();
+        showToast('أدخلي رابط Google Sheets أولاً');
+        return;
+      }
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rows })
+        });
+        showToast(`تم إرسال ${rows.length} سجل إلى Google Sheets`);
+      } catch {
+        showToast('تعذر الاتصال برابط Google Sheets');
+      }
+    }
+
+    initPage();
+  </script>
+  <script src="hawa-sync.js"></script>
+</body>
+</html>

@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شؤون العاملين — نظام إدارة مصنع حوا</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #e9eff5;
+      --bg-card: #ffffff;
+      --bg-soft: #f4f7fa;
+      --text-main: #0f172a;
+      --text-muted: #526477;
+      --border: #cbd5e1;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #c2410c;
+      --amber-soft: #ffedd5;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --radius: 13px;
+      --shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+
+    html, body {
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding: 10px 12px;
+    }
+
+    .app-shell {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 0;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe;
+      display: grid; place-items: center; font-size: 18px; font-weight: 800;
+    }
+    .brand h1 { font-size: 16px; font-weight: 800; line-height: 1.15; }
+    .brand p { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+    .tabs-bar {
+      display: flex;
+      gap: 5px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 11px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 0; background: transparent; color: var(--text-muted);
+      padding: 6px 13px; border-radius: 8px; font-size: 12px; font-weight: 800;
+      cursor: pointer; transition: var(--transition); white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text-main); background: rgba(15, 23, 42, 0.04); }
+    .tab-btn.active { background: var(--blue); color: #fff; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25); }
+
+    .btn {
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main);
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15, 23, 42, 0.09); }
+    .btn:active { transform: scale(0.97); }
+    .btn-dark { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-blue:hover { background: var(--blue-hover); }
+    .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-green:hover { background: var(--green-hover); }
+    .btn-amber { background: var(--amber); color: #fff; border-color: var(--amber); }
+    .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-purple { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 7px; }
+
+    .stage { flex: 1; min-height: 0; display: flex; }
+    .view-panel {
+      display: none; width: 100%; height: 100%; min-height: 0;
+      flex-direction: column; gap: 8px;
+      animation: fadeTab 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .view-panel.active { display: flex; }
+    @keyframes fadeTab { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .bar-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 9px 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; box-shadow: var(--shadow); flex-shrink: 0;
+    }
+
+    .bar-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 12px; font-weight: 700; }
+    .bar-group input, .bar-group select {
+      padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 12px; font-weight: 700; background: var(--bg-soft); color: var(--text-main); outline: none;
+    }
+    .bar-group input:focus, .bar-group select:focus { border-color: var(--blue); background: #fff; }
+
+    .chip {
+      padding: 4px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
+      border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-main);
+    }
+    .chip-ok { background: var(--green-soft); color: #166534; border-color: #bbf7d0; }
+    .chip-warn { background: var(--amber-soft); color: #9a3412; border-color: #fed7aa; }
+    .chip-bad { background: var(--red-soft); color: #991b1b; border-color: #fecaca; }
+
+    .table-card {
+      flex: 1; min-height: 0; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); overflow: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: center; }
+    thead th {
+      position: sticky; top: 0; z-index: 2; background: #f1f5f9; color: #334155;
+      font-weight: 800; padding: 9px 8px; border-bottom: 2px solid var(--border); white-space: nowrap;
+    }
+    tbody td { padding: 7px 8px; border-bottom: 1px solid #edf2f7; font-weight: 700; vertical-align: middle; white-space: nowrap; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr.flash-row { animation: flashRow 900ms ease; }
+    @keyframes flashRow { 0% { background: #dbeafe; } 100% { background: transparent; } }
+
+    .status-select {
+      padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 800;
+      border: 1px solid #bbf7d0; background: var(--green-soft); color: #166534; cursor: pointer;
+    }
+    .status-select.absent { background: var(--red-soft); color: #991b1b; border-color: #fecaca; }
+
+    .note-input {
+      width: 100%; min-width: 180px; padding: 4px 8px; border: 1px solid var(--border);
+      border-radius: 7px; font-size: 12px; background: var(--bg-soft);
+    }
+
+    .footer-bar {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 8px 14px; display: flex; align-items: center; justify-content: flex-start;
+      font-size: 12.5px; font-weight: 800; color: var(--amber); box-shadow: var(--shadow); flex-shrink: 0;
+    }
+
+    .empty-td { padding: 40px 12px; color: #94a3b8; font-size: 13px; font-weight: 700; }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
+      z-index: 60; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 520px; max-height: 86vh; overflow-y: auto;
+      background: #fff; border-radius: 14px; padding: 16px; border: 1px solid var(--border);
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.24);
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 12px; font-weight: 700; }
+    .field input, .field select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 12.5px; background: var(--bg-soft); }
+
+    .toast {
+      position: fixed; bottom: 16px; left: 16px; background: #0f172a; color: #fff;
+      padding: 9px 15px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      opacity: 0; transform: translateY(10px); transition: var(--transition); z-index: 90; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media print {
+      body { background: #fff; padding: 0; overflow: visible; height: auto; }
+      .topbar, .bar-card .btn, .footer-bar, .no-print { display: none !important; }
+      .table-card { border: none; box-shadow: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+    @media (max-width: 980px) { html, body { height: auto; overflow: auto; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">👥</div>
+        <div>
+          <h1>شؤون العاملين</h1>
+          <p>الحضور، الانصراف وشؤون الأفراد</p>
+        </div>
+      </div>
+
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" id="tab-attendance" onclick="switchTab('attendance')">الحضور والغياب</button>
+        <button type="button" class="tab-btn" id="tab-deductions" onclick="switchTab('deductions')">- الخصومات</button>
+        <button type="button" class="tab-btn" id="tab-bonuses" onclick="switchTab('bonuses')">+ الحوافز</button>
+        <button type="button" class="tab-btn" id="tab-reports" onclick="switchTab('reports')">تجميع الحضور والتقارير</button>
+        <button type="button" class="tab-btn" id="tab-overtime" onclick="switchTab('overtime')">السهرات</button>
+      </div>
+
+      <a href="index.html" class="btn btn-dark">⌂ العودة للرئيسية</a>
+    </header>
+
+    <main class="stage">
+      <!-- 1. الحضور والغياب -->
+      <section class="view-panel active" id="view-attendance">
+        <div class="bar-card">
+          <div class="bar-group">
+            <span>التاريخ:</span>
+            <input type="date" id="att-date" onchange="renderAttendance()" />
+            <button type="button" class="btn btn-sm" onclick="setTodayAttendance()">اليوم</button>
+            <span>بحث:</span>
+            <input type="search" id="att-search" placeholder="ابحث باسم العامل..." oninput="renderAttendance()" style="min-width:170px;" />
+            <span class="chip" id="att-total">إجمالي العمال: 0</span>
+            <span class="chip chip-ok" id="att-present">✓ الحاضرين: 0</span>
+            <span class="chip chip-bad" id="att-absent">✕ الغائبين: 0</span>
+            <span class="chip" id="att-rate">نسبة الحضور: -</span>
+            <span class="chip chip-warn" id="att-saved">لم يتم الحفظ</span>
+          </div>
+
+          <div class="bar-group">
+            <button type="button" class="btn btn-green btn-sm" onclick="saveAttendanceDay()">✓ حفظ كشوف اليوم</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="openStaffModal()">أسماء العاملين</button>
+            <button type="button" class="btn btn-blue btn-sm" onclick="window.print()">طباعة التسهيرات</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>اسم العامل</th>
+                <th>حالة الحضور / الغياب</th>
+                <th>ملاحظات الغياب والتنبيهات</th>
+                <th class="no-print">أيام الغياب</th>
+              </tr>
+            </thead>
+            <tbody id="att-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. الخصومات -->
+      <section class="view-panel" id="view-deductions">
+        <div class="bar-card">
+          <div class="bar-group" style="width:100%;">
+            <span>اسم العامل:</span>
+            <select id="ded-worker" style="min-width:190px;"></select>
+            <span>المبلغ (ج.م):</span>
+            <input type="number" id="ded-amount" step="0.01" min="0" value="0.00" style="width:110px;" />
+            <span>السبب / التفاصيل:</span>
+            <input type="text" id="ded-reason" placeholder="أدخل سبب تسجيل الخصومات..." style="flex:1; min-width:210px;" />
+            <button type="button" class="btn btn-amber btn-sm" onclick="addFinance('deductions')">+ إضافة الخصومات</button>
+          </div>
+          <div class="bar-group" style="width:100%;">
+            <span>بحث سريع:</span>
+            <input type="search" id="ded-search" placeholder="ابحث في جدول الخصومات باسم العامل أو السبب أو التاريخ..." oninput="renderFinance('deductions')" style="flex:1;" />
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>التاريخ</th><th>اسم العامل</th><th>المبلغ (ج.م)</th><th>السبب والتفاصيل</th><th>تعديل</th><th>حذف</th></tr>
+            </thead>
+            <tbody id="ded-tbody"></tbody>
+          </table>
+        </div>
+        <div class="footer-bar" id="ded-total">إجمالي الخصومات: 0.00 ج.م</div>
+      </section>
+
+      <!-- 3. الحوافز -->
+      <section class="view-panel" id="view-bonuses">
+        <div class="bar-card">
+          <div class="bar-group" style="width:100%;">
+            <span>اسم العامل:</span>
+            <select id="bon-worker" style="min-width:190px;"></select>
+            <span>المبلغ (ج.م):</span>
+            <input type="number" id="bon-amount" step="0.01" min="0" value="0.00" style="width:110px;" />
+            <span>السبب / التفاصيل:</span>
+            <input type="text" id="bon-reason" placeholder="أدخل سبب تسجيل الحوافز..." style="flex:1; min-width:210px;" />
+            <button type="button" class="btn btn-blue btn-sm" onclick="addFinance('bonuses')">+ إضافة الحوافز</button>
+          </div>
+          <div class="bar-group" style="width:100%;">
+            <span>بحث سريع:</span>
+            <input type="search" id="bon-search" placeholder="ابحث في جدول الحوافز باسم العامل أو السبب أو التاريخ..." oninput="renderFinance('bonuses')" style="flex:1;" />
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>التاريخ</th><th>اسم العامل</th><th>المبلغ (ج.م)</th><th>السبب والتفاصيل</th><th>تعديل</th><th>حذف</th></tr>
+            </thead>
+            <tbody id="bon-tbody"></tbody>
+          </table>
+        </div>
+        <div class="footer-bar" id="bon-total">إجمالي الحوافز: 0.00 ج.م</div>
+      </section>
+
+      <!-- 4. تجميع الحضور والتقارير -->
+      <section class="view-panel" id="view-reports">
+        <div class="bar-card">
+          <div class="bar-group">
+            <span>من:</span><input type="date" id="rep-from" />
+            <span>إلى:</span><input type="date" id="rep-to" />
+            <button type="button" class="btn btn-blue btn-sm" onclick="setThisMonth()">هذا الشهر</button>
+            <button type="button" class="btn btn-green btn-sm" onclick="renderReports()">حساب</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="exportReportsExcel()">Excel</button>
+            <button type="button" class="btn btn-purple btn-sm" onclick="window.print()">التقويم الشهري</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>اسم العامل</th>
+                <th>أيام الحضور</th>
+                <th>إجمالي الأيام</th>
+                <th>نسبة الحضور</th>
+                <th>إجمالي الخصومات</th>
+                <th>إجمالي الحوافز</th>
+                <th>ساعات السهرات</th>
+              </tr>
+            </thead>
+            <tbody id="rep-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. السهرات -->
+      <section class="view-panel" id="view-overtime">
+        <div class="bar-card">
+          <div class="bar-group" style="width:100%;">
+            <span>التاريخ:</span><input type="date" id="ov-date" />
+            <span>اسم العامل:</span><select id="ov-worker" style="min-width:170px;"></select>
+            <span>من:</span><input type="time" id="ov-start" value="18:00" />
+            <span>إلى:</span><input type="time" id="ov-end" value="22:00" />
+            <span>ملاحظات:</span><input type="text" id="ov-notes" placeholder="ملاحظات السهرة (اختياري)..." style="flex:1; min-width:180px;" />
+            <button type="button" class="btn btn-blue btn-sm" onclick="addOvertime()">تسجيل السهرة</button>
+          </div>
+          <div class="bar-group" style="width:100%;">
+            <span>تقرير السهرات من:</span><input type="date" id="ov-from" onchange="renderOvertime()" />
+            <span>إلى:</span><input type="date" id="ov-to" onchange="renderOvertime()" />
+            <button type="button" class="btn btn-green btn-sm" onclick="exportOvertimeExcel()">تصدير Excel</button>
+            <span>بحث سريع:</span>
+            <input type="search" id="ov-search" placeholder="ابحث في سجل السهرات باسم العامل أو التاريخ أو الملاحظات..." oninput="renderOvertime()" style="flex:1;" />
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th>#</th><th>اسم العامل</th><th>وقت البداية</th><th>وقت النهاية</th><th>المدة</th><th>التاريخ</th><th>ملاحظات</th><th>تعديل</th><th>حذف</th></tr>
+            </thead>
+            <tbody id="ov-tbody"></tbody>
+          </table>
+        </div>
+        <div class="footer-bar" id="ov-total">إجمالي السهرات المسجلة: 0 سهرة | إجمالي الساعات: 0.0 ساعة</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: إدارة أسماء العاملين -->
+  <div class="modal-backdrop" id="staff-modal" onclick="closeModal('staff-modal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3>إدارة أسماء العاملين بالفريق</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('staff-modal')">✕</button>
+      </div>
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <input type="text" id="staff-input" placeholder="اكتب اسم العامل هنا..." style="flex:1; padding:7px 10px; border:1px solid var(--border); border-radius:8px;" />
+        <button type="button" class="btn btn-green btn-sm" onclick="addStaff()">+ إضافة</button>
+        <button type="button" class="btn btn-blue btn-sm" onclick="updateStaff()">تعديل</button>
+        <button type="button" class="btn btn-red btn-sm" onclick="deleteStaff()">حذف</button>
+      </div>
+      <div class="table-card" style="max-height:300px;">
+        <table>
+          <thead><tr><th>#</th><th>اسم العامل</th></tr></thead>
+          <tbody id="staff-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: أيام الغياب -->
+  <div class="modal-backdrop" id="absence-modal" onclick="closeModal('absence-modal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 id="abs-title">أيام الغياب</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('absence-modal')">✕</button>
+      </div>
+      <p id="abs-range" style="font-size:12.5px; font-weight:700; margin-bottom:10px;"></p>
+      <div id="abs-body" style="font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:14px;"></div>
+      <button type="button" class="btn btn-dark btn-sm" onclick="closeModal('absence-modal')">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- Modal: تعديل خصم/حافز -->
+  <div class="modal-backdrop" id="fin-edit-modal" onclick="closeModal('fin-edit-modal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3>تعديل السجل</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('fin-edit-modal')">✕</button>
+      </div>
+      <form onsubmit="saveFinEdit(event)">
+        <input type="hidden" id="fe-kind" /><input type="hidden" id="fe-id" />
+        <div class="field"><label>التاريخ</label><input type="date" id="fe-date" required /></div>
+        <div class="field"><label>اسم العامل</label><input type="text" id="fe-worker" required /></div>
+        <div class="field"><label>المبلغ (ج.م)</label><input type="number" id="fe-amount" step="0.01" required /></div>
+        <div class="field"><label>السبب والتفاصيل</label><input type="text" id="fe-reason" /></div>
+        <button type="submit" class="btn btn-blue" style="width:100%; justify-content:center;">حفظ التعديلات</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const KEYS = {
+      staff: 'hawa_hr_staff_v1',
+      att: 'hawa_hr_attendance_v1',
+      deductions: 'hawa_hr_deductions_v1',
+      bonuses: 'hawa_hr_bonuses_v1',
+      overtime: 'hawa_hr_overtime_v1'
+    };
+    const todayISO = new Date().toISOString().split('T')[0];
+    let selectedStaffIdx = null;
+    let lastFlash = null;
+
+    function loadJson(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
+    function saveJson(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove('show'), 2300); }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function initDates() {
+      const firstOfMonth = todayISO.slice(0, 8) + '01';
+      ['att-date', 'ov-date', 'ov-from', 'ov-to', 'rep-to'].forEach(id => document.getElementById(id).value = todayISO);
+      document.getElementById('rep-from').value = firstOfMonth;
+      refreshWorkerSelects();
+      renderAttendance();
+    }
+
+    function switchTab(tab) {
+      ['attendance', 'deductions', 'bonuses', 'reports', 'overtime'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+        document.getElementById('view-' + t).classList.toggle('active', t === tab);
+      });
+      refreshWorkerSelects();
+      if (tab === 'attendance') renderAttendance();
+      if (tab === 'deductions') renderFinance('deductions');
+      if (tab === 'bonuses') renderFinance('bonuses');
+      if (tab === 'reports') renderReports();
+      if (tab === 'overtime') renderOvertime();
+    }
+
+    function refreshWorkerSelects() {
+      const staff = loadJson(KEYS.staff, []);
+      const opts = staff.length
+        ? staff.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')
+        : '<option value="">أضف عمالاً أولاً</option>';
+      ['ded-worker', 'bon-worker', 'ov-worker'].forEach(id => { document.getElementById(id).innerHTML = opts; });
+    }
+
+    function setTodayAttendance() { document.getElementById('att-date').value = todayISO; renderAttendance(); }
+
+    function getDayRecord(date) {
+      const all = loadJson(KEYS.att, {});
+      return all[date] || { saved: false, rows: {} };
+    }
+
+    function renderAttendance() {
+      const date = document.getElementById('att-date').value || todayISO;
+      const q = (document.getElementById('att-search').value || '').trim().toLowerCase();
+      const staff = loadJson(KEYS.staff, []);
+      const day = getDayRecord(date);
+
+      const filtered = staff.map((name, i) => ({ idx: i + 1, name })).filter(x => !q || x.name.toLowerCase().includes(q));
+      const presentCount = staff.filter(n => (day.rows[n]?.status || 'present') === 'present').length;
+      const absentCount = staff.length - presentCount;
+      const rate = staff.length ? ((presentCount / staff.length) * 100).toFixed(1) + '%' : '-';
+
+      document.getElementById('att-total').textContent = `إجمالي العمال: ${staff.length}`;
+      document.getElementById('att-present').textContent = `✓ الحاضرين: ${presentCount}`;
+      document.getElementById('att-absent').textContent = `✕ الغائبين: ${absentCount}`;
+      document.getElementById('att-rate').textContent = `نسبة الحضور: ${rate}`;
+
+      const savedChip = document.getElementById('att-saved');
+      savedChip.textContent = day.saved ? 'تم الحفظ' : 'لم يتم الحفظ';
+      savedChip.className = 'chip ' + (day.saved ? 'chip-ok' : 'chip-warn');
+
+      const tbody = document.getElementById('att-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-td">لا يوجد عمال مسجلون — اضغط «أسماء العاملين» لإضافة الفريق</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(({ idx, name }) => {
+        const rec = day.rows[name] || { status: 'present', note: '' };
+        const isAbs = rec.status === 'absent';
+        return `<tr>
+          <td>${idx}</td>
+          <td style="text-align:right; padding-right:14px;"><strong>${esc(name)}</strong></td>
+          <td>
+            <select class="status-select ${isAbs ? 'absent' : ''}" onchange="setWorkerStatus('${esc(name)}', this.value)">
+              <option value="present" ${!isAbs ? 'selected' : ''}>حضور</option>
+              <option value="absent" ${isAbs ? 'selected' : ''}>غياب</option>
+            </select>
+          </td>
+          <td><input class="note-input" value="${esc(rec.note || '')}" placeholder="ملاحظات..." onchange="setWorkerNote('${esc(name)}', this.value)" /></td>
+          <td class="no-print"><button type="button" class="btn btn-blue btn-sm" onclick="openAbsenceModal('${esc(name)}')">أيام الغياب</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function setWorkerStatus(name, status) {
+      const date = document.getElementById('att-date').value || todayISO;
+      const all = loadJson(KEYS.att, {});
+      all[date] = all[date] || { saved: false, rows: {} };
+      all[date].rows[name] = { ...(all[date].rows[name] || {}), status };
+      all[date].saved = false;
+      saveJson(KEYS.att, all);
+      renderAttendance();
+    }
+
+    function setWorkerNote(name, note) {
+      const date = document.getElementById('att-date').value || todayISO;
+      const all = loadJson(KEYS.att, {});
+      all[date] = all[date] || { saved: false, rows: {} };
+      all[date].rows[name] = { ...(all[date].rows[name] || { status: 'present' }), note };
+      saveJson(KEYS.att, all);
+    }
+
+    function saveAttendanceDay() {
+      const date = document.getElementById('att-date').value || todayISO;
+      const staff = loadJson(KEYS.staff, []);
+      const all = loadJson(KEYS.att, {});
+      all[date] = all[date] || { saved: true, rows: {} };
+      staff.forEach(n => { all[date].rows[n] = all[date].rows[n] || { status: 'present', note: '' }; });
+      all[date].saved = true;
+      saveJson(KEYS.att, all);
+      toast('تم حفظ كشوف اليوم');
+      renderAttendance();
+    }
+
+    function openAbsenceModal(name) {
+      const date = document.getElementById('att-date').value || todayISO;
+      const from = date.slice(0, 8) + '01';
+      const all = loadJson(KEYS.att, {});
+      const days = Object.entries(all)
+        .filter(([d, rec]) => d >= from && d <= date && rec.rows?.[name]?.status === 'absent')
+        .map(([d]) => d);
+
+      document.getElementById('abs-title').textContent = `أيام غياب: ${name}`;
+      document.getElementById('abs-range').textContent = `أيام غياب ${name} من ${from} إلى ${date}`;
+      document.getElementById('abs-body').innerHTML = days.length
+        ? days.map(d => `<div>• ${esc(d)}</div>`).join('')
+        : '✓ لا توجد أيام غياب في هذه الفترة';
+      openModal('absence-modal');
+    }
+
+    function openStaffModal() { selectedStaffIdx = null; renderStaffTable(); openModal('staff-modal'); }
+    function renderStaffTable() {
+      const staff = loadJson(KEYS.staff, []);
+      document.getElementById('staff-tbody').innerHTML = staff.map((n, i) =>
+        `<tr style="cursor:pointer; ${selectedStaffIdx === i ? 'background:#dbeafe;' : ''}" onclick="selectStaff(${i})"><td>${i+1}</td><td style="text-align:right; padding-right:12px;">${esc(n)}</td></tr>`
+      ).join('') || '<tr><td colspan="2" class="empty-td">لا يوجد أسماء</td></tr>';
+    }
+    function selectStaff(i) {
+      selectedStaffIdx = i;
+      document.getElementById('staff-input').value = loadJson(KEYS.staff, [])[i] || '';
+      renderStaffTable();
+    }
+    function addStaff() {
+      const name = document.getElementById('staff-input').value.trim();
+      if (!name) return;
+      const staff = loadJson(KEYS.staff, []);
+      staff.push(name); saveJson(KEYS.staff, staff);
+      document.getElementById('staff-input').value = '';
+      selectedStaffIdx = null;
+      refreshWorkerSelects(); renderStaffTable(); renderAttendance(); toast('تمت إضافة العامل');
+    }
+    function updateStaff() {
+      if (selectedStaffIdx === null) return;
+      const name = document.getElementById('staff-input').value.trim();
+      if (!name) return;
+      const staff = loadJson(KEYS.staff, []);
+      staff[selectedStaffIdx] = name; saveJson(KEYS.staff, staff);
+      refreshWorkerSelects(); renderStaffTable(); renderAttendance(); toast('تم التعديل');
+    }
+    function deleteStaff() {
+      if (selectedStaffIdx === null) return;
+      const staff = loadJson(KEYS.staff, []);
+      staff.splice(selectedStaffIdx, 1); saveJson(KEYS.staff, staff);
+      selectedStaffIdx = null; document.getElementById('staff-input').value = '';
+      refreshWorkerSelects(); renderStaffTable(); renderAttendance(); toast('تم الحذف');
+    }
+
+    function addFinance(kind) {
+      const prefix = kind === 'deductions' ? 'ded' : 'bon';
+      const worker = document.getElementById(prefix + '-worker').value;
+      const amount = Number(document.getElementById(prefix + '-amount').value) || 0;
+      const reason = document.getElementById(prefix + '-reason').value.trim();
+      if (!worker || amount <= 0) { toast('اختر عاملاً ومبلغاً أكبر من صفر'); return; }
+      const list = loadJson(KEYS[kind], []);
+      const id = list.length ? Math.max(...list.map(x => Number(x.id) || 0)) + 1 : 1;
+      list.unshift({ id, date: todayISO, worker, amount, reason: reason || '-' });
+      saveJson(KEYS[kind], list);
+      lastFlash = kind + '-' + id;
+      document.getElementById(prefix + '-amount').value = '0.00';
+      document.getElementById(prefix + '-reason').value = '';
+      renderFinance(kind); toast('تم التسجيل');
+    }
+
+    function renderFinance(kind) {
+      const prefix = kind === 'deductions' ? 'ded' : 'bon';
+      const label = kind === 'deductions' ? 'إجمالي الخصومات' : 'إجمالي الحوافز';
+      const q = (document.getElementById(prefix + '-search').value || '').trim().toLowerCase();
+      const list = loadJson(KEYS[kind], []).filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
+      const total = list.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+
+      document.getElementById(prefix + '-total').textContent = `${label}: ${total.toFixed(2)} ج.م`;
+      const tbody = document.getElementById(prefix + '-tbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-td">لا توجد سجلات بعد</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(r => {
+        const flash = lastFlash === kind + '-' + r.id ? 'flash-row' : '';
+        return `<tr class="${flash}"><td>${r.id}</td><td>${esc(r.date)}</td><td><strong>${esc(r.worker)}</strong></td><td>${Number(r.amount).toFixed(2)}</td><td>${esc(r.reason)}</td><td><button class="btn btn-blue btn-sm" onclick="openFinEdit('${kind}',${r.id})">تعديل</button></td><td><button class="btn btn-red btn-sm" onclick="deleteFin('${kind}',${r.id})">حذف</button></td></tr>`;
+      }).join('');
+      lastFlash = null;
+    }
+
+    function openFinEdit(kind, id) {
+      const item = loadJson(KEYS[kind], []).find(x => Number(x.id) === Number(id));
+      if (!item) return;
+      document.getElementById('fe-kind').value = kind;
+      document.getElementById('fe-id').value = item.id;
+      document.getElementById('fe-date').value = item.date;
+      document.getElementById('fe-worker').value = item.worker;
+      document.getElementById('fe-amount').value = item.amount;
+      document.getElementById('fe-reason').value = item.reason;
+      openModal('fin-edit-modal');
+    }
+
+    function saveFinEdit(e) {
+      e.preventDefault();
+      const kind = document.getElementById('fe-kind').value;
+      const id = Number(document.getElementById('fe-id').value);
+      const list = loadJson(KEYS[kind], []);
+      const idx = list.findIndex(x => Number(x.id) === id);
+      if (idx === -1) return;
+      list[idx] = { id, date: document.getElementById('fe-date').value, worker: document.getElementById('fe-worker').value.trim(), amount: Number(document.getElementById('fe-amount').value) || 0, reason: document.getElementById('fe-reason').value.trim() || '-' };
+      saveJson(KEYS[kind], list);
+      lastFlash = kind + '-' + id;
+      closeModal('fin-edit-modal'); renderFinance(kind); toast('تم تحديث السجل');
+    }
+
+    function deleteFin(kind, id) {
+      if (!confirm('حذف هذا السجل؟')) return;
+      saveJson(KEYS[kind], loadJson(KEYS[kind], []).filter(x => Number(x.id) !== Number(id)));
+      renderFinance(kind); toast('تم الحذف');
+    }
+
+    function addOvertime() {
+      const worker = document.getElementById('ov-worker').value;
+      const date = document.getElementById('ov-date').value || todayISO;
+      const start = document.getElementById('ov-start').value;
+      const end = document.getElementById('ov-end').value;
+      const notes = document.getElementById('ov-notes').value.trim();
+      if (!worker || !start || !end) return;
+
+      const [sh, sm] = start.split(':').map(Number);
+      const [eh, em] = end.split(':').map(Number);
+      let diff = (eh * 60 + em) - (sh * 60 + sm);
+      if (diff <= 0) diff += 24 * 60;
+      const hours = +(diff / 60).toFixed(1);
+
+      const list = loadJson(KEYS.overtime, []);
+      const id = list.length ? Math.max(...list.map(x => Number(x.id) || 0)) + 1 : 1;
+      list.unshift({ id, worker, start, end, hours, date, notes: notes || '-' });
+      saveJson(KEYS.overtime, list);
+      lastFlash = 'ov-' + id;
+      document.getElementById('ov-notes').value = '';
+      renderOvertime(); toast('تم تسجيل السهرة');
+    }
+
+    function renderOvertime() {
+      const from = document.getElementById('ov-from').value;
+      const to = document.getElementById('ov-to').value;
+      const q = (document.getElementById('ov-search').value || '').trim().toLowerCase();
+      const list = loadJson(KEYS.overtime, []).filter(r => {
+        if (from && r.date < from) return false;
+        if (to && r.date > to) return false;
+        if (q && !JSON.stringify(r).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const sumH = list.reduce((s, r) => s + (Number(r.hours) || 0), 0);
+      document.getElementById('ov-total').textContent = `إجمالي السهرات المسجلة: ${list.length} سهرة | إجمالي الساعات: ${sumH.toFixed(1)} ساعة`;
+
+      const tbody = document.getElementById('ov-tbody');
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="9" class="empty-td">لا توجد سهرات مسجلة في هذه الفترة</td></tr>'; return; }
+      tbody.innerHTML = list.map(r => {
+        const flash = lastFlash === 'ov-' + r.id ? 'flash-row' : '';
+        return `<tr class="${flash}"><td>${r.id}</td><td><strong>${esc(r.worker)}</strong></td><td>${esc(r.start)}</td><td>${esc(r.end)}</td><td>${Number(r.hours).toFixed(1)} ساعة</td><td>${esc(r.date)}</td><td>${esc(r.notes)}</td><td><button class="btn btn-blue btn-sm" onclick="editOvertimeNote(${r.id})">تعديل</button></td><td><button class="btn btn-red btn-sm" onclick="deleteOvertime(${r.id})">حذف</button></td></tr>`;
+      }).join('');
+      lastFlash = null;
+    }
+
+    function editOvertimeNote(id) {
+      const list = loadJson(KEYS.overtime, []);
+      const item = list.find(x => Number(x.id) === Number(id));
+      if (!item) return;
+      const next = prompt('تعديل ملاحظات السهرة:', item.notes === '-' ? '' : item.notes);
+      if (next === null) return;
+      item.notes = next.trim() || '-';
+      saveJson(KEYS.overtime, list); renderOvertime(); toast('تم التعديل');
+    }
+
+    function deleteOvertime(id) {
+      if (!confirm('حذف هذه السهرة؟')) return;
+      saveJson(KEYS.overtime, loadJson(KEYS.overtime, []).filter(x => Number(x.id) !== Number(id)));
+      renderOvertime(); toast('تم الحذف');
+    }
+
+    function setThisMonth() {
+      document.getElementById('rep-from').value = todayISO.slice(0, 8) + '01';
+      document.getElementById('rep-to').value = todayISO;
+      renderReports();
+    }
+
+    function renderReports() {
+      const from = document.getElementById('rep-from').value;
+      const to = document.getElementById('rep-to').value;
+      const staff = loadJson(KEYS.staff, []);
+      const attAll = loadJson(KEYS.att, {});
+      const deds = loadJson(KEYS.deductions, []).filter(r => (!from || r.date >= from) && (!to || r.date <= to));
+      const bons = loadJson(KEYS.bonuses, []).filter(r => (!from || r.date >= from) && (!to || r.date <= to));
+      const ovs = loadJson(KEYS.overtime, []).filter(r => (!from || r.date >= from) && (!to || r.date <= to));
+
+      const dates = Object.keys(attAll).filter(d => (!from || d >= from) && (!to || d <= to));
+      const totalDays = dates.length;
+
+      const tbody = document.getElementById('rep-tbody');
+      if (!staff.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty-td">لا يوجد عمال لحساب التقرير</td></tr>'; return; }
+
+      tbody.innerHTML = staff.map(name => {
+        const presentDays = dates.filter(d => (attAll[d]?.rows?.[name]?.status || 'present') === 'present').length;
+        const rate = totalDays ? ((presentDays / totalDays) * 100).toFixed(1) + '%' : '0.0%';
+        const dedSum = deds.filter(r => r.worker === name).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const bonSum = bons.filter(r => r.worker === name).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const ovSum = ovs.filter(r => r.worker === name).reduce((s, r) => s + (Number(r.hours) || 0), 0);
+        return `<tr><td><strong>${esc(name)}</strong></td><td>${presentDays}</td><td>${totalDays}</td><td>${rate}</td><td>${dedSum.toFixed(2)}</td><td>${bonSum.toFixed(2)}</td><td>${ovSum.toFixed(1)}</td></tr>`;
+      }).join('');
+    }
+
+    function downloadCsv(headers, rows, filename) {
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = filename; a.click(); toast('تم تصدير Excel');
+    }
+
+    function exportReportsExcel() {
+      const rows = [...document.querySelectorAll('#rep-tbody tr')].map(tr => [...tr.children].map(td => td.innerText.trim()));
+      if (!rows.length || rows[0].length < 7) { toast('لا توجد بيانات للتصدير'); return; }
+      downloadCsv(['اسم العامل', 'أيام الحضور', 'إجمالي الأيام', 'نسبة الحضور', 'إجمالي الخصومات', 'إجمالي الحوافز', 'ساعات السهرات'], rows, 'hr_report.csv');
+    }
+
+    function exportOvertimeExcel() {
+      const rows = loadJson(KEYS.overtime, []);
+      if (!rows.length) { toast('لا توجد سهرات للتصدير'); return; }
+      downloadCsv(['#', 'اسم العامل', 'وقت البداية', 'وقت النهاية', 'المدة', 'التاريخ', 'ملاحظات'],
+        rows.map(r => [r.id, r.worker, r.start, r.end, r.hours, r.date, r.notes]), 'hr_overtime.csv');
+    }
+
+    initDates();
+  </script>
+  <script src="hawa-sync.js"></script>
+</body>
+</html>

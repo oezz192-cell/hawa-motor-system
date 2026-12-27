@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omar Technical Center - نظام إدارة مصنع حوا</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #eaf2f8;
+            --bg-card: #ffffff;
+            --bg-soft: #f4f8fb;
+            --text-main: #12263a;
+            --text-muted: #5a7184;
+            --border: #d5e2ec;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: #eff6ff;
+            --green: #167c56;
+            --green-soft: #e7f6f0;
+            --red: #b91c1c;
+            --red-soft: #fef2f2;
+            --radius: 14px;
+            --shadow: 0 6px 20px rgba(18, 38, 58, 0.06);
+            --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        html, body {
+            background: var(--bg-page);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+        }
+        .app-shell {
+            max-width: 1520px;
+            width: 100%;
+            height: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+        }
+        .top-header {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+            box-shadow: var(--shadow);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand-icon {
+            width: 38px; height: 38px; border-radius: 11px;
+            background: var(--accent-soft); color: var(--accent);
+            border: 1px solid rgba(37, 99, 235, 0.22);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; font-weight: 800;
+        }
+        .brand h1 { font-size: 16px; font-weight: 800; line-height: 1.2; }
+        .brand p { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+        .btn-home {
+            text-decoration: none; background: #0f172a; color: #fff;
+            padding: 7px 14px; border-radius: 9px; font-size: 12px; font-weight: 700;
+            white-space: nowrap; transition: transform var(--transition), box-shadow var(--transition);
+        }
+        .btn-home:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16); }
+
+        .tabs-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 4px;
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            flex-shrink: 0;
+            box-shadow: var(--shadow);
+        }
+        .tab-btn {
+            border: none; background: transparent; color: var(--text-muted);
+            padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700;
+            cursor: pointer; white-space: nowrap; transition: var(--transition);
+        }
+        .tab-btn:hover { background: var(--bg-soft); color: var(--text-main); }
+        .tab-btn.active {
+            background: var(--accent); color: #fff;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+        }
+
+        /* كل صفحة (تبويب) لها اليمين والشمال الخاصين بها */
+        .page-stage {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+        }
+        .page-view {
+            display: none;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            grid-template-columns: 340px 1fr;
+            gap: 12px;
+        }
+        .page-view.active {
+            display: grid;
+            animation: pageFade 220ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes pageFade {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+            box-shadow: var(--shadow); min-height: 0;
+        }
+        .sidebar {
+            padding: 13px;
+            display: flex; flex-direction: column; gap: 8px;
+            overflow-y: auto;
+        }
+        .sidebar-title {
+            font-size: 13.5px; font-weight: 800; padding-bottom: 7px;
+            border-bottom: 1px solid var(--border); color: var(--text-main);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .page-chip {
+            font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+            background: var(--accent-soft); color: var(--accent);
+        }
+        .field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px; }
+        .field label { font-size: 11px; font-weight: 700; color: #334155; }
+        .field input, .field select, .field textarea {
+            width: 100%; padding: 6px 9px; border: 1px solid var(--border); border-radius: 8px;
+            font-size: 12px; font-weight: 600; background: var(--bg-soft); color: var(--text-main); outline: none;
+            transition: border-color var(--transition), background var(--transition);
+        }
+        .field textarea { min-height: 56px; resize: vertical; }
+        .field input:focus, .field select:focus, .field textarea:focus {
+            border-color: var(--accent); background: #fff;
+        }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+        .photo-box {
+            border: 1px dashed #94a3b8; border-radius: 9px; padding: 7px;
+            background: var(--bg-soft); text-align: center; font-size: 11px;
+            margin-bottom: 8px;
+        }
+        .photo-preview {
+            max-width: 100%; max-height: 68px; border-radius: 7px;
+            margin-top: 6px; display: none; object-fit: cover;
+        }
+        .photo-preview.show { display: inline-block; }
+
+        .btn {
+            border: none; border-radius: 9px; padding: 7px 12px;
+            font-size: 12px; font-weight: 800; cursor: pointer;
+            transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(18, 38, 58, 0.12); }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--accent); color: #fff; width: 100%; padding: 8px 12px; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-excel { background: var(--green); color: #fff; }
+        .btn-excel:hover { background: #126546; }
+        .btn-outline { background: var(--bg-soft); color: var(--text-main); border: 1px solid var(--border); }
+
+        .main-panel {
+            padding: 11px 13px; display: flex; flex-direction: column; gap: 9px; min-height: 0;
+        }
+        .kpis-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+            flex-shrink: 0;
+        }
+        .kpi-card {
+            background: var(--bg-soft); border: 1px solid var(--border);
+            border-right: 4px solid var(--accent); border-radius: 10px;
+            padding: 7px 11px; display: flex; flex-direction: column; gap: 1px;
+        }
+        .kpi-label { font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
+        .kpi-val { font-size: 14.5px; font-weight: 800; color: var(--text-main); }
+
+        .toolbar {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 7px; flex-shrink: 0;
+        }
+        .filter-group { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; flex-wrap: wrap; }
+        .filter-group input, .filter-group select {
+            padding: 5px 8px; border: 1px solid var(--border); border-radius: 7px;
+            font-size: 11.5px; background: var(--bg-soft);
+        }
+        .table-wrap {
+            flex: 1; overflow: auto; border: 1px solid var(--border); border-radius: 10px; min-height: 0;
+            background: #fff;
+        }
+        table { width: 100%; border-collapse: collapse; text-align: center; font-size: 12px; }
+        th {
+            position: sticky; top: 0; z-index: 2; background: #f1f5f9; color: #334155;
+            font-weight: 800; padding: 9px 7px; border-bottom: 2px solid var(--border); white-space: nowrap;
+        }
+        td { padding: 7px 7px; border-bottom: 1px solid #edf2f7; font-weight: 600; vertical-align: middle; }
+        tbody tr:hover { background: #f8fafc; }
+        tbody tr.flash-row { animation: flashRow 900ms ease; }
+        @keyframes flashRow {
+            0% { background: #dbeafe; }
+            100% { background: transparent; }
+        }
+        .empty-row td { padding: 48px 12px; color: #94a3b8; font-size: 13px; font-weight: 700; }
+        .thumb {
+            width: 44px; height: 32px; object-fit: cover; border-radius: 6px;
+            border: 1px solid var(--border); cursor: pointer;
+        }
+        .btn-sm { border: none; border-radius: 6px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; transition: var(--transition); }
+        .btn-edit { background: var(--accent-soft); color: var(--accent-hover); }
+        .btn-del { background: var(--red-soft); color: var(--red); }
+        .count-badge {
+            background: var(--accent-soft); color: var(--accent-hover); border: 1px solid #bfdbfe;
+            padding: 4px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
+        }
+
+        .modal-backdrop {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+            z-index: 70; align-items: center; justify-content: center; padding: 14px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-card {
+            width: 100%; max-width: 450px; max-height: 90vh; overflow-y: auto;
+            background: #fff; border-radius: 14px; padding: 16px; border: 1px solid var(--border);
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.24);
+        }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px solid #f1f5f9;
+        }
+        .modal-close { border: none; background: #f1f5f9; width: 28px; height: 28px; border-radius: 7px; font-weight: 800; cursor: pointer; }
+        .viewer-img { max-width: 100%; max-height: 75vh; border-radius: 10px; }
+
+        .toast {
+            position: fixed; bottom: 16px; left: 16px; background: #12263a; color: #fff;
+            padding: 9px 15px; border-radius: 10px; font-size: 12px; font-weight: 700;
+            opacity: 0; transform: translateY(10px); transition: var(--transition); z-index: 90; pointer-events: none;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; animation: none !important; }
+        }
+        @media (max-width: 980px) {
+            html, body { height: auto; overflow: auto; }
+            .page-view.active { grid-template-columns: 1fr; }
+            .kpis-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <header class="top-header">
+        <div class="brand">
+            <div class="brand-icon">🔬</div>
+            <div>
+                <h1>Omar Technical Center</h1>
+                <p>المواصفات الفنية وفحص الجودة • 6 صفحات مستقلة بإدخالها الكامل</p>
+            </div>
+        </div>
+        <a href="index.html" class="btn-home">⌂ العودة للرئيسية</a>
+    </header>
+
+    <nav class="tabs-bar" id="tabs-bar" role="tablist">
+        <button class="tab-btn active" data-tab="specs" onclick="selectTab('specs')">📐 مقاسات قطع الغيار</button>
+        <button class="tab-btn" data-tab="compare" onclick="selectTab('compare')">⚖️ مقارنات قطع الغيار</button>
+        <button class="tab-btn" data-tab="reports" onclick="selectTab('reports')">📄 التقارير الفنية</button>
+        <button class="tab-btn" data-tab="decisions" onclick="selectTab('decisions')">✅ القرارات الفنية</button>
+        <button class="tab-btn" data-tab="archive" onclick="selectTab('archive')">🖼️ أرشيف الصور</button>
+        <button class="tab-btn" data-tab="knowledge" onclick="selectTab('knowledge')">💡 بنك الخبرات</button>
+    </nav>
+
+    <!-- كل صفحة مستقلة: إدخالها يمين وجدولها/أدواتها شمال -->
+    <div class="page-stage" id="page-stage"></div>
+</div>
+
+<!-- نافذة تعديل -->
+<div class="modal-backdrop" id="edit-modal" onclick="closeEditModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3>✏️ تعديل السجل</h3>
+            <button type="button" class="modal-close" onclick="closeEditModal()">✕</button>
+        </div>
+        <form id="edit-form">
+            <div id="edit-fields"></div>
+            <div class="row-2" style="margin-top:8px;">
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+                <button type="button" class="btn btn-outline" onclick="closeEditModal()">إلغاء</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- نافذة عرض الصورة -->
+<div class="modal-backdrop" id="img-modal" onclick="closeImgModal()">
+    <div class="modal-card" style="max-width:720px; text-align:center;" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3>معاينة الصورة</h3>
+            <button type="button" class="modal-close" onclick="closeImgModal()">✕</button>
+        </div>
+        <img id="viewer-img" class="viewer-img" alt="معاينة">
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+   const MODELS = [
+        'HJ 150-4', 'HJ 150-3', 'HJ 150-3A',
+        'DY150-2B', 'DY 150-2D', 'DY 150-40A', 'DY 150-4A', 'DY 150-2A',
+        'VR 150-3A', 'VR 250 L', 'VR 150-3',
+        'CBF-150', 'CBF-200'
+    ];
+    const todayStr = new Date().toISOString().split('T')[0];
+    const monthAgoStr = new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0];
+
+    const TAB_CONFIG = {
+        specs: {
+            storageKey: 'otc_specs',
+            chip: 'صفحة 1 / 7',
+            title: '➕ إضافة مقاس قطعة غيار',
+            submitText: 'إضافة المقاس',
+            photoMode: 'single',
+            fields: [
+                { key: 'date', label: 'التاريخ', type: 'date', default: todayStr },
+                { key: 'model', label: 'الموديل', type: 'select', options: MODELS },
+                { key: 'part', label: 'القطعة', type: 'text', placeholder: 'اسم القطعة' },
+                { key: 'size', label: 'المقاس', type: 'text', placeholder: 'مثال: 25mm أو M10*130' }
+            ],
+            headers: ['ID', 'الموديل', 'القطعة', 'المقاس', 'التاريخ', 'صورة', 'تعديل', 'حذف'],
+            rowCells: (r) => [r.id, r.model, r.part, r.size, r.date, imgCell(r.photo)]
+        },
+        compare: {
+            storageKey: 'otc_compare',
+            chip: 'صفحة 2 / 7',
+            title: '➕ مقارنة (الأصلي / الدنيش / المحلي)',
+            submitText: 'إضافة المقارنة',
+            photoMode: 'triple',
+            fields: [
+                { key: 'date', label: 'التاريخ', type: 'date', default: todayStr },
+                { key: 'part', label: 'القطعة', type: 'text', placeholder: 'مثال: بوش ذراع الأمامي' },
+                { key: 'model', label: 'الموديل', type: 'text', placeholder: 'مثال: Wolf 125' },
+                { key: 'notes', label: 'ملاحظة عامة', type: 'text', placeholder: 'ملاحظة عامة للمقارنة...' }
+            ],
+            headers: ['ID', 'القطعة', 'الموديل', 'الملاحظة', 'التاريخ', 'أصلي', 'دنيش', 'محلي', 'تعديل', 'حذف'],
+            rowCells: (r) => [r.id, r.part, r.model, r.notes || '-', r.date, imgCell(r.photoOrig), imgCell(r.photoDenish), imgCell(r.photoLocal)]
+        },
+        reports: {
+            storageKey: 'otc_reports',
+            chip: 'صفحة 3 / 7',
+            title: '➕ إنشاء تقرير فني وهندسي جديد',
+            submitText: 'حفظ التقرير',
+            photoMode: 'single',
+            fields: [
+                { key: 'date', label: 'التاريخ', type: 'date', default: todayStr },
+                { key: 'model', label: 'الموديل', type: 'select', options: MODELS },
+                { key: 'title', label: 'العنوان', type: 'text', placeholder: 'عنوان التقرير الفني' },
+                { key: 'content', label: 'المحتوى', type: 'textarea', placeholder: 'محتوى وتفاصيل التقرير...' }
+            ],
+            headers: ['ID', 'التاريخ', 'الموديل', 'العنوان', 'المحتوى', 'صورة', 'تعديل', 'حذف'],
+            rowCells: (r) => [r.id, r.date, r.model, r.title, r.content, imgCell(r.photo)]
+        },
+       
+        decisions: {
+            storageKey: 'otc_decisions',
+            chip: 'صفحة 5 / 7',
+            title: '✅ تسجيل قرار وتوجيه فني جديد',
+            submitText: 'حفظ القرار',
+            photoMode: 'single',
+            fields: [
+                { key: 'date', label: 'التاريخ', type: 'date', default: todayStr },
+                { key: 'title', label: 'العنوان', type: 'text', placeholder: 'عنوان القرار أو التوجيه' },
+                { key: 'content', label: 'المحتوى', type: 'textarea', placeholder: 'نص القرار والتوجيهات الفنية...' }
+            ],
+            headers: ['ID', 'التاريخ', 'العنوان', 'المحتوى', 'صورة', 'تعديل', 'حذف'],
+            rowCells: (r) => [r.id, r.date, r.title, r.content, imgCell(r.photo)]
+        },
+        archive: {
+            storageKey: 'otc_archive',
+            chip: 'صفحة 6 / 7',
+            title: '🖼️ أرشفة صورة فنية أو مخطط هندسي',
+            submitText: 'إضافة للأرشيف',
+            photoMode: 'single',
+            fields: [
+                { key: 'date', label: 'التاريخ', type: 'date', default: todayStr },
+                { key: 'model', label: 'الموديل', type: 'select', options: MODELS },
+                { key: 'title', label: 'العنوان', type: 'text', placeholder: 'عنوان أو وصف الصورة' },
+                { key: 'path', label: 'المسار / مرجع الملف', type: 'text', placeholder: 'مرجع أو مسار المخطط' }
+            ],
+            headers: ['ID', 'التاريخ', 'الموديل', 'العنوان', 'المسار', 'صورة', 'تعديل', 'حذف'],
+            rowCells: (r) => [r.id, r.date, r.model, r.title, r.path || '-', imgCell(r.photo)]
+        },
+        knowledge: {
+            storageKey: 'otc_knowledge',
+            chip: 'صفحة 7 / 7',
+            title: '💡 إضافة خبرة أو حل فني لبنك المعرفة',
+            submitText: 'إضافة للبنك',
+            photoMode: 'single',
+            fields: [
+                { key: 'date', label: 'التاريخ', type: 'date', default: todayStr },
+                { key: 'category', label: 'التصنيف', type: 'text', placeholder: 'مثال: محركات، كهرباء...' },
+                { key: 'title', label: 'العنوان', type: 'text', placeholder: 'عنوان المشكلة أو الحل' },
+                { key: 'solution', label: 'الحل والخطوات', type: 'textarea', placeholder: 'شرح الحل والخطوات...' }
+            ],
+            headers: ['ID', 'التاريخ', 'التصنيف', 'العنوان', 'المحتوى', 'صورة', 'تعديل', 'حذف'],
+            rowCells: (r) => [r.id, r.date, r.category, r.title, r.solution, imgCell(r.photo)]
+        }
+    };
+
+    let currentTab = 'specs';
+    let pendingByTab = {};
+    let flashByTab = {};
+    let editingId = null;
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(window._tt);
+        window._tt = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function escapeHtml(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function imgCell(src) {
+        return src ? `<img class="thumb" src="${src}" onclick="openImgModal('${src}')">` : '-';
+    }
+
+    function openImgModal(src) {
+        document.getElementById('viewer-img').src = src;
+        document.getElementById('img-modal').classList.add('open');
+    }
+    function closeImgModal() { document.getElementById('img-modal').classList.remove('open'); }
+
+    function loadRows(tab = currentTab) {
+        try { return JSON.parse(localStorage.getItem(TAB_CONFIG[tab].storageKey)) || []; }
+        catch { return []; }
+    }
+    function saveRows(rows, tab = currentTab) {
+        localStorage.setItem(TAB_CONFIG[tab].storageKey, JSON.stringify(rows));
+    }
+
+    function compressImage(file, cb) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const maxW = 700;
+                const scale = Math.min(1, maxW / img.width);
+                canvas.width = img.width * scale;
+                canvas.height = img.height * scale;
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                cb(canvas.toDataURL('image/jpeg', 0.72));
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function buildAllPages() {
+        const stage = document.getElementById('page-stage');
+        stage.innerHTML = Object.entries(TAB_CONFIG).map(([tab, cfg]) => {
+            pendingByTab[tab] = { photo: '', photoOrig: '', photoDenish: '', photoLocal: '' };
+
+            const fieldsHtml = cfg.fields.map(f => {
+                let inputHtml = '';
+                if (f.type === 'select') {
+                    inputHtml = `<select id="f-${tab}-${f.key}">${f.options.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('')}</select>`;
+                } else if (f.type === 'textarea') {
+                    inputHtml = `<textarea id="f-${tab}-${f.key}" placeholder="${escapeHtml(f.placeholder || '')}"></textarea>`;
+                } else {
+                    const blurAttr = f.onBlurLookup ? `onblur="lookupSerialAuto('${tab}')"` : '';
+                    inputHtml = `<input id="f-${tab}-${f.key}" type="${f.type}" value="${escapeHtml(f.default || '')}" placeholder="${escapeHtml(f.placeholder || '')}" ${blurAttr}>`;
+                }
+                return `<div class="field"><label for="f-${tab}-${f.key}">${escapeHtml(f.label)}</label>${inputHtml}</div>`;
+            }).join('');
+
+            const photoHtml = cfg.photoMode === 'triple'
+                ? `<div class="row-3">
+                    <div><label style="font-size:10px;font-weight:700;">أصلي</label><input type="file" accept="image/*" style="width:100%;font-size:9.5px;" onchange="handlePhoto(event,'${tab}','photoOrig')"></div>
+                    <div><label style="font-size:10px;font-weight:700;">دنيش</label><input type="file" accept="image/*" style="width:100%;font-size:9.5px;" onchange="handlePhoto(event,'${tab}','photoDenish')"></div>
+                    <div><label style="font-size:10px;font-weight:700;">محلي</label><input type="file" accept="image/*" style="width:100%;font-size:9.5px;" onchange="handlePhoto(event,'${tab}','photoLocal')"></div>
+                   </div>`
+                : `<label style="font-weight:700;">اختيار صورة / مخطط</label>
+                   <input type="file" accept="image/*" style="width:100%;font-size:10.5px;margin-top:3px;" onchange="handlePhoto(event,'${tab}','photo')">
+                   <img id="prev-${tab}-photo" class="photo-preview">`;
+
+            const kpisHtml = cfg.isAftersales
+                ? `<div class="kpis-grid">
+                    <div class="kpi-card"><span class="kpi-label">إجمالي الأعطال</span><span class="kpi-val" id="kpi-total">0</span></div>
+                    <div class="kpi-card"><span class="kpi-label">أعطال آخر 30 يوم</span><span class="kpi-val" id="kpi-30d">0</span></div>
+                    <div class="kpi-card"><span class="kpi-label">مواتير مفحوصة</span><span class="kpi-val" id="kpi-serials">0</span></div>
+                    <div class="kpi-card"><span class="kpi-label">أكثر موديل تكراراً</span><span class="kpi-val" id="kpi-top">-</span></div>
+                   </div>`
+                : '';
+
+            return `
+                <section class="page-view ${tab === currentTab ? 'active' : ''}" id="page-${tab}">
+                    <aside class="card sidebar">
+                        <div class="sidebar-title">
+                            <span>${cfg.title}</span>
+                            <span class="page-chip">${cfg.chip}</span>
+                        </div>
+                        <form onsubmit="handleSubmitPage(event, '${tab}')">
+                            ${fieldsHtml}
+                            <div class="photo-box">${photoHtml}</div>
+                            <button type="submit" class="btn btn-primary">💾 ${cfg.submitText}</button>
+                        </form>
+                    </aside>
+
+                    <main class="card main-panel">
+                        ${kpisHtml}
+                        <div class="toolbar">
+                            <div class="filter-group">
+                                <input type="text" id="search-${tab}" placeholder="بحث سريع..." oninput="renderTable('${tab}')">
+                                <span>من:</span><input type="date" id="from-${tab}" value="${monthAgoStr}" onchange="renderTable('${tab}')">
+                                <span>إلى:</span><input type="date" id="to-${tab}" value="${todayStr}" onchange="renderTable('${tab}')">
+                                <button type="button" class="btn btn-excel" onclick="exportExcel('${tab}')">📥 تصدير Excel</button>
+                            </div>
+                            <span class="count-badge" id="count-${tab}">إجمالي السجلات: 0</span>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>${cfg.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                                <tbody id="tbody-${tab}"></tbody>
+                            </table>
+                        </div>
+                    </main>
+                </section>
+            `;
+        }).join('');
+    }
+
+    function selectTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.querySelectorAll('.page-view').forEach(p => p.classList.toggle('active', p.id === 'page-' + tab));
+        renderTable(tab);
+    }
+
+    function handlePhoto(e, tab, key) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        compressImage(file, (dataUrl) => {
+            pendingByTab[tab][key] = dataUrl;
+            const prev = document.getElementById(`prev-${tab}-photo`);
+            if (prev && key === 'photo') { prev.src = dataUrl; prev.classList.add('show'); }
+            showToast('تم تجهيز الصورة');
+        });
+    }
+
+    function lookupSerialAuto(tab) {
+        const serialVal = document.getElementById(`f-${tab}-serial`)?.value.trim();
+        if (!serialVal) return;
+        const serials = JSON.parse(localStorage.getItem('hawa_engine_serials_v1') || localStorage.getItem('motorSerials') || '[]');
+        const match = serials.find(s => String(s.serial) === serialVal);
+        if (match) {
+            const mEl = document.getElementById(`f-${tab}-model`);
+            const oEl = document.getElementById(`f-${tab}-order`);
+            if (mEl && match.model) mEl.value = match.model;
+            if (oEl && match.orderNumber) oEl.value = match.orderNumber;
+            showToast('تمت مطابقة السيريال من سجل المواتير');
+        }
+    }
+
+    function handleSubmitPage(e, tab) {
+        e.preventDefault();
+        const cfg = TAB_CONFIG[tab];
+        const rows = loadRows(tab);
+        const nextId = rows.length > 0 ? Math.max(...rows.map(r => Number(r.id) || 0)) + 1 : 1;
+
+        const record = { id: nextId, ...pendingByTab[tab] };
+        cfg.fields.forEach(f => {
+            record[f.key] = document.getElementById(`f-${tab}-${f.key}`)?.value?.trim() || '';
+        });
+        record.date = record.date || record.faultDate || todayStr;
+
+        rows.unshift(record);
+        saveRows(rows, tab);
+        flashByTab[tab] = nextId;
+        pendingByTab[tab] = { photo: '', photoOrig: '', photoDenish: '', photoLocal: '' };
+
+        e.target.reset();
+        cfg.fields.forEach(f => {
+            if (f.default) {
+                const el = document.getElementById(`f-${tab}-${f.key}`);
+                if (el) el.value = f.default;
+            }
+        });
+        const prev = document.getElementById(`prev-${tab}-photo`);
+        if (prev) { prev.src = ''; prev.classList.remove('show'); }
+
+        renderTable(tab);
+        showToast('تم حفظ السجل بنجاح');
+    }
+
+    function getRowDate(r) { return r.date || r.faultDate || todayStr; }
+
+    function updateAftersalesKPIs(allRows) {
+        const serials = JSON.parse(localStorage.getItem('hawa_engine_serials_v1') || localStorage.getItem('motorSerials') || '[]');
+        const last30 = allRows.filter(r => getRowDate(r) >= monthAgoStr).length;
+        const freq = {};
+        allRows.forEach(r => { if (r.model) freq[r.model] = (freq[r.model] || 0) + 1; });
+        const top = Object.entries(freq).sort((a, b) => b[1] - a[1])[0];
+
+        const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setText('kpi-total', allRows.length);
+        setText('kpi-30d', last30);
+        setText('kpi-serials', serials.length);
+        setText('kpi-top', top ? `${top[0]} (${top[1]})` : '-');
+    }
+
+    function renderTable(tab = currentTab) {
+        const cfg = TAB_CONFIG[tab];
+        const allRows = loadRows(tab);
+        if (cfg.isAftersales) updateAftersalesKPIs(allRows);
+
+        const q = (document.getElementById(`search-${tab}`)?.value || '').trim().toLowerCase();
+        const from = document.getElementById(`from-${tab}`)?.value || '';
+        const to = document.getElementById(`to-${tab}`)?.value || '';
+
+        const filtered = allRows.filter(r => {
+            const d = getRowDate(r);
+            if (from && d < from) return false;
+            if (to && d > to) return false;
+            if (!q) return true;
+            return JSON.stringify(r).toLowerCase().includes(q);
+        });
+
+        const countEl = document.getElementById(`count-${tab}`);
+        if (countEl) countEl.textContent = `إجمالي السجلات: ${filtered.length}`;
+
+        const tbody = document.getElementById(`tbody-${tab}`);
+        if (!tbody) return;
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr class="empty-row"><td colspan="${cfg.headers.length}">لا توجد سجلات مطابقة في هذا القسم</td></tr>`;
+            return;
+        }
+
+        const flashId = flashByTab[tab];
+        tbody.innerHTML = filtered.map(r => {
+            const cells = cfg.rowCells(r).map(c => `<td>${c}</td>`).join('');
+            const cls = flashId === r.id ? 'flash-row' : '';
+            return `
+                <tr class="${cls}">
+                    ${cells}
+                    <td><button type="button" class="btn-sm btn-edit" onclick="openEditModal('${tab}', ${r.id})">تعديل</button></td>
+                    <td><button type="button" class="btn-sm btn-del" onclick="deleteRow('${tab}', ${r.id})">حذف</button></td>
+                </tr>
+            `;
+        }).join('');
+        flashByTab[tab] = null;
+    }
+
+    function openEditModal(tab, id) {
+        currentTab = tab;
+        const cfg = TAB_CONFIG[tab];
+        const row = loadRows(tab).find(r => Number(r.id) === Number(id));
+        if (!row) return;
+        editingId = id;
+
+        document.getElementById('edit-fields').innerHTML = cfg.fields.map(f => {
+            const val = escapeHtml(row[f.key] || '');
+            if (f.type === 'textarea') {
+                return `<div class="field"><label>${f.label}</label><textarea id="ed-${f.key}">${val}</textarea></div>`;
+            }
+            return `<div class="field"><label>${f.label}</label><input id="ed-${f.key}" type="${f.type === 'select' ? 'text' : f.type}" value="${val}"></div>`;
+        }).join('');
+
+        document.getElementById('edit-modal').classList.add('open');
+    }
+
+    function closeEditModal() {
+        editingId = null;
+        document.getElementById('edit-modal').classList.remove('open');
+    }
+
+    document.getElementById('edit-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const cfg = TAB_CONFIG[currentTab];
+        const rows = loadRows(currentTab);
+        const idx = rows.findIndex(r => Number(r.id) === Number(editingId));
+        if (idx === -1) return;
+
+        cfg.fields.forEach(f => {
+            rows[idx][f.key] = document.getElementById('ed-' + f.key)?.value?.trim() || '';
+        });
+        saveRows(rows, currentTab);
+        flashByTab[currentTab] = editingId;
+        closeEditModal();
+        renderTable(currentTab);
+        showToast('تم تحديث السجل');
+    });
+
+    function deleteRow(tab, id) {
+        if (!confirm('حذف هذا السجل نهائياً؟')) return;
+        saveRows(loadRows(tab).filter(r => Number(r.id) !== Number(id)), tab);
+        renderTable(tab);
+        showToast('تم حذف السجل');
+    }
+
+    function exportExcel(tab) {
+        const cfg = TAB_CONFIG[tab];
+        const from = document.getElementById(`from-${tab}`)?.value || '';
+        const to = document.getElementById(`to-${tab}`)?.value || '';
+        const q = (document.getElementById(`search-${tab}`)?.value || '').trim().toLowerCase();
+
+        const data = loadRows(tab).filter(r => {
+            const d = getRowDate(r);
+            if (from && d < from) return false;
+            if (to && d > to) return false;
+            if (!q) return true;
+            return JSON.stringify(r).toLowerCase().includes(q);
+        });
+        if (data.length === 0) { showToast('لا توجد بيانات للتصدير في هذه الفترة'); return; }
+
+        const cols = cfg.fields.map(f => f.key);
+        const headers = cfg.fields.map(f => f.label);
+        const rows = [headers, ...data.map(r => cols.map(k => r[k] ?? ''))];
+        const csv = '\uFEFF' + rows.map(row => row.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `OTC_${tab}_${from}_to_${to}.csv`;
+        link.click();
+        showToast('تم تصدير ملف Excel');
+    }
+
+    buildAllPages();
+    renderTable('specs');
+</script>
+<script src="hawa-sync.js"></script>
+</body>
+</html>

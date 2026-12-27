@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الإعدادات والأهداف — نظام إدارة مصنع حوا</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #eaf2f8;
+      --bg-card: #ffffff;
+      --bg-soft: #f4f8fb;
+      --text-main: #12263a;
+      --text-muted: #5a7184;
+      --border: #d5e2ec;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #f0fdfa;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 6px 20px rgba(18, 38, 58, 0.06);
+      --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+
+    html, body {
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-shell {
+      max-width: 1520px;
+      width: 100%;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .top-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: var(--accent-soft); color: var(--accent);
+      border: 1px solid rgba(15, 118, 110, 0.25);
+      display: grid; place-items: center; font-size: 18px; font-weight: 800;
+    }
+    .brand h1 { font-size: 16px; font-weight: 800; line-height: 1.2; }
+    .brand p { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+    .btn-home {
+      text-decoration: none; background: #0f172a; color: #fff;
+      padding: 7px 14px; border-radius: 9px; font-size: 12px; font-weight: 700;
+      white-space: nowrap; transition: var(--transition);
+    }
+    .btn-home:hover { transform: translateY(-1px); }
+
+    .tabs-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      padding: 7px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; transition: var(--transition);
+    }
+    .tab-btn:hover { background: var(--bg-soft); color: var(--text-main); }
+    .tab-btn.active { background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(15, 118, 110, 0.22); }
+
+    .stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+    .panel {
+      display: none;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      gap: 12px;
+    }
+    .panel.active { display: grid; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-height: 0;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* تبويب الأهداف: يمين للتجميع والتغليف، شمال لمراحل التجهيزات */
+    .goals-layout { grid-template-columns: 340px 1fr; }
+    .goal-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .goal-box label { font-size: 12.5px; font-weight: 800; }
+    .goal-box small { display: block; font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
+    .num-input {
+      width: 96px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 13px; font-weight: 800; text-align: center; background: #fff; color: var(--text-main);
+    }
+    .num-input:focus { outline: none; border-color: var(--accent); }
+
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      align-content: start;
+      overflow-y: auto;
+      padding-left: 2px;
+      flex: 1;
+    }
+    .stage-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .stage-box label { font-size: 12px; font-weight: 700; }
+
+    /* تبويب الموديلات */
+    .models-layout { grid-template-columns: 340px 1fr; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
+    .field label { font-size: 11.5px; font-weight: 700; color: #334155; }
+    .field input {
+      width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 12.5px; font-weight: 600; background: var(--bg-soft); color: var(--text-main);
+    }
+    .field input:focus { outline: none; border-color: var(--accent); background: #fff; }
+    .table-wrap { flex: 1; overflow: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; text-align: center; font-size: 12.5px; }
+    th { position: sticky; top: 0; background: #f1f5f9; color: #334155; font-weight: 800; padding: 9px 8px; border-bottom: 2px solid var(--border); }
+    td { padding: 7px 8px; border-bottom: 1px solid #edf2f7; font-weight: 700; }
+    .btn-sm { border: none; border-radius: 6px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-edit { background: var(--blue-soft); color: var(--blue); }
+    .btn-del { background: var(--red-soft); color: var(--red); }
+
+    /* تبويب الأمان */
+    .security-layout { grid-template-columns:  1fr; align-content: start; }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+      border-radius: 999px; font-size: 12px; font-weight: 800;
+    }
+    .status-on { background: #dcfce7; color: #166534; }
+    .status-off { background: #f1f5f9; color: #475569; }
+
+    .btn {
+      border: none; border-radius: 9px; padding: 8px 14px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-soft { background: var(--bg-soft); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+
+    .section-title {
+      font-size: 13.5px; font-weight: 800; padding-bottom: 7px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+
+    .toast {
+      position: fixed; bottom: 16px; left: 16px; background: #12263a; color: #fff;
+      padding: 9px 15px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      opacity: 0; transform: translateY(10px); transition: var(--transition); z-index: 90; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 980px) {
+      html, body { height: auto; overflow: auto; }
+      .goals-layout, .models-layout, .security-layout { grid-template-columns: 1fr; }
+      .stages-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon">⚙️</div>
+        <div>
+          <h1>الإعدادات والأهداف</h1>
+          <p>أهداف اليوم • الموديلات المتاحة • حماية التطبيق</p>
+        </div>
+      </div>
+      <a href="index.html" class="btn-home">⌂ العودة للرئيسية</a>
+    </header>
+
+    <nav class="tabs-bar">
+      <button type="button" class="tab-btn active" data-tab="goals" onclick="switchTab('goals')">🎯 أهداف الإنتاج اليومي</button>
+      <button type="button" class="tab-btn" data-tab="models" onclick="switchTab('models')">🏍️ الموديلات المتاحة</button>
+      <button type="button" class="tab-btn" data-tab="security" onclick="switchTab('security')">🔐 الأمان وكلمة المرور</button>
+    </nav>
+
+    <main class="stage">
+      <!-- 1. الأهداف -->
+      <section class="panel goals-layout active" id="panel-goals">
+        <aside class="card">
+          <div class="section-title"><span>🏭 التجميع والتغليف</span></div>
+          <div class="goal-box">
+            <div><label for="goal-assembly">هدف التجميع اليومي</label><small>يسمّع في صفحة التجميع</small></div>
+            <input type="number" min="1" id="goal-assembly" class="num-input" />
+          </div>
+          <div class="goal-box">
+            <div><label for="goal-packaging">هدف التغليف اليومي</label><small>يسمّع في صفحة التغليف</small></div>
+            <input type="number" min="1" id="goal-packaging" class="num-input" />
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" style="width:100%;" onclick="saveGoals()">💾 حفظ جميع الأهداف</button>
+            <button type="button" class="btn btn-soft" style="width:100%;" onclick="unifyStages()">توحيد كل المراحل على رقم</button>
+          </div>
+        </aside>
+
+        <div class="card">
+          <div class="section-title"><span>🔧 أهداف التجهيزات الخارجية (9 مراحل مستقلة)</span></div>
+          <div class="stages-grid" id="stages-grid"></div>
+        </div>
+      </section>
+
+      <!-- 2. الموديلات -->
+      <section class="panel models-layout" id="panel-models">
+        <aside class="card">
+          <div class="section-title"><span>➕ إضافة موديل جديد</span></div>
+          <form onsubmit="addModel(event)">
+            <div class="field">
+              <label for="model-name">اسم الموديل</label>
+              <input type="text" id="model-name" placeholder="مثال: HJ 150-5" required />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">إضافة الموديل</button>
+          </form>
+        </aside>
+
+        <div class="card">
+          <div class="section-title">
+            <span>قائمة الموديلات المتاحة (مرتبطة بالصفحات)</span>
+            <span id="models-count" style="font-size:12px; color:var(--text-muted);">0 موديل</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>الموديل</th><th>تعديل</th><th>حذف</th></tr></thead>
+              <tbody id="models-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. الأمان -->
+      <section class="panel security-layout" id="panel-security">
+        <div class="card">
+          <div class="section-title">
+            <span>🔐 قفل التطبيق بالكامل</span>
+            <span class="status-badge status-off" id="sec-status">متوقف</span>
+          </div>
+          <div class="field"><label for="sec-user">اسم المستخدم</label><input type="text" id="sec-user" placeholder="admin" /></div>
+          <div class="field"><label for="sec-pass">كلمة المرور الجديدة</label><input type="password" id="sec-pass" placeholder="4 أحرف أو أرقام على الأقل" /></div>
+          <div class="field"><label for="sec-confirm">تأكيد كلمة المرور</label><input type="password" id="sec-confirm" placeholder="أعد كتابة كلمة المرور" /></div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" onclick="saveSecurity()">🔒 حفظ وتفعيل القفل</button>
+            <button type="button" class="btn btn-danger" onclick="disableSecurity()">إيقاف القفل</button>
+          </div>
+        </div>
+
+       
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STAGES = ['البستم', 'السلندر', 'رأس السلندر', 'غطاء التكهات', 'وش الزيت', 'وش الكهرباء', 'ليزر الحفر', 'مكبس الكارتيرة الشمال', 'مكبس الكارتيرة اليمين '];
+    const DEFAULT_MODELS = ['HJ 150-4', 'HJ 150-3', 'HJ 150-3A', 'DY150-2B', 'DY 150-2D', 'DY 150-40A', 'DY 150-4A', 'DY 150-2A', 'VR 150-3A', 'VR 250 L', 'VR 150-3', 'CBF-150', 'CBF-200'];
+
+    const TARGETS_KEY = 'hawa_daily_targets_v1';
+    const MODELS_KEY = 'warehouseModels';
+    const AUTH_KEY = 'hawa_app_auth_v1';
+
+    const loadJson = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } };
+    const saveJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+    }
+
+    function initGoals() {
+      const saved = loadJson(TARGETS_KEY, { assembly: 500, packaging: 500, prep: {} });
+      document.getElementById('goal-assembly').value = saved.assembly ?? 500;
+      document.getElementById('goal-packaging').value = saved.packaging ?? 500;
+      document.getElementById('stages-grid').innerHTML = STAGES.map((st, i) => `
+        <div class="stage-box">
+          <label for="st-${i}">${st}</label>
+          <input type="number" min="1" id="st-${i}" data-stage="${st}" class="num-input" value="${saved.prep?.[st] ?? 500}" />
+        </div>
+      `).join('');
+    }
+
+    function saveGoals() {
+      const assembly = Math.max(1, Number(document.getElementById('goal-assembly').value) || 500);
+      const packaging = Math.max(1, Number(document.getElementById('goal-packaging').value) || 500);
+      const prep = {};
+      document.querySelectorAll('#stages-grid input').forEach(inp => { prep[inp.dataset.stage] = Math.max(1, Number(inp.value) || 500); });
+      saveJson(TARGETS_KEY, { assembly, packaging, prep });
+      toast('تم حفظ الأهداف وتحديث الربط');
+    }
+
+    function unifyStages() {
+      const n = prompt('اكتبي الرقم الموحد لكل مراحل التجهيزات:', '500');
+      if (n === null) return;
+      const val = Math.max(1, Number(n) || 500);
+      document.querySelectorAll('#stages-grid input').forEach(inp => inp.value = val);
+      toast(`تم ضبط كل المراحل على ${val} (اضغطي حفظ)`);
+    }
+
+    function getModels() {
+      const cur = loadJson(MODELS_KEY, null);
+      if (Array.isArray(cur) && cur.length) return cur;
+      saveJson(MODELS_KEY, DEFAULT_MODELS);
+      return [...DEFAULT_MODELS];
+    }
+
+    function renderModels() {
+      const list = getModels();
+      document.getElementById('models-count').textContent = `${list.length} موديل`;
+      document.getElementById('models-tbody').innerHTML = list.map((m, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${esc(m)}</td>
+          <td><button class="btn-sm btn-edit" onclick="editModel(${i})">تعديل</button></td>
+          <td><button class="btn-sm btn-del" onclick="deleteModel(${i})">حذف</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function addModel(e) {
+      e.preventDefault();
+      const inp = document.getElementById('model-name');
+      const val = inp.value.trim();
+      if (!val) return;
+      const list = getModels();
+      if (list.includes(val)) { toast('الموديل موجود بالفعل'); return; }
+      list.push(val);
+      saveJson(MODELS_KEY, list);
+      inp.value = '';
+      renderModels();
+      toast('تمت إضافة الموديل');
+    }
+
+    function editModel(i) {
+      const list = getModels();
+      const next = prompt('تعديل اسم الموديل:', list[i]);
+      if (!next || !next.trim()) return;
+      list[i] = next.trim();
+      saveJson(MODELS_KEY, list);
+      renderModels();
+      toast('تم التعديل');
+    }
+
+    function deleteModel(i) {
+      const list = getModels();
+      if (!confirm(`حذف الموديل "${list[i]}"؟`)) return;
+      list.splice(i, 1);
+      saveJson(MODELS_KEY, list);
+      renderModels();
+      toast('تم الحذف');
+    }
+
+    function initSecurity() {
+      const auth = loadJson(AUTH_KEY, { enabled: false, username: 'admin', password: '' });
+      document.getElementById('sec-user').value = auth.username || 'admin';
+      const badge = document.getElementById('sec-status');
+      if (auth.enabled && auth.password) {
+        badge.className = 'status-badge status-on';
+        badge.textContent = 'مفعّل 🔒';
+      } else {
+        badge.className = 'status-badge status-off';
+        badge.textContent = 'متوقف';
+      }
+    }
+
+    function saveSecurity() {
+      const username = document.getElementById('sec-user').value.trim();
+      const password = document.getElementById('sec-pass').value;
+      const confirmPass = document.getElementById('sec-confirm').value;
+      if (!username) { toast('اكتبي اسم المستخدم'); return; }
+      if (password.length < 4) { toast('كلمة المرور 4 خانات على الأقل'); return; }
+      if (password !== confirmPass) { toast('كلمتا المرور غير متطابقتين'); return; }
+      saveJson(AUTH_KEY, { enabled: true, username, password });
+      sessionStorage.setItem('hawa_unlocked', '1');
+      document.getElementById('sec-pass').value = '';
+      document.getElementById('sec-confirm').value = '';
+      initSecurity();
+      toast('تم تفعيل القفل وحفظ البيانات');
+    }
+
+    function disableSecurity() {
+      const auth = loadJson(AUTH_KEY, { enabled: false, username: 'admin', password: '' });
+      auth.enabled = false;
+      saveJson(AUTH_KEY, auth);
+      initSecurity();
+      toast('تم إيقاف القفل');
+    }
+
+    initGoals();
+    renderModels();
+    initSecurity();
+  </script>
+  <script src="hawa-sync.js"></script>
+</body>
+</html>

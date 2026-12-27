@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم المركزية - نظام إدارة مصنع حوا</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="dashboard-wrapper">
+        <!-- بوابة تسجيل الدخول -->
+        <div id="auth-gate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
+            <form id="auth-form" class="auth-card">
+                <h2 id="auth-title">🔐 تسجيل الدخول للنظام</h2>
+                <input id="auth-user" name="username" type="text" placeholder="اسم المستخدم" autocomplete="username" required>
+                <input id="auth-pass" name="password" type="password" placeholder="كلمة المرور" autocomplete="current-password" required>
+                <div id="auth-error" class="auth-error" role="alert" aria-live="assertive"></div>
+                <button type="submit" class="auth-submit">دخول</button>
+            </form>
+        </div>
+
+        <!-- الهيدر العلوي -->
+        <header class="top-header">
+            <div class="header-right">
+                <span class="header-icon" aria-hidden="true">🏭</span>
+                <div>
+                    <h1>لوحة التحكم المركزية - نظام إدارة مصنع حوا</h1>
+                    <p>نظام الإشراف والمتابعة الشاملة لخطوط الإنتاج والتجميع والتغليف والمخازن</p>
+                </div>
+            </div>
+
+            <div class="header-left">
+                <div class="info-pill" id="live-date">--</div>
+                <div class="info-pill" id="live-time">--:--</div>
+                <div class="status-pill" id="system-status" aria-live="polite">● النظام متصل</div>
+            </div>
+        </header>
+
+        <!-- شريط المؤشرات السريعة -->
+        <section class="summary-bar" aria-label="ملخص اليوم">
+            <div class="summary-item">
+                <span class="summary-label">تجميع اليوم:</span>
+                <strong id="sum-assembly">0 / 500 (0%)</strong>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">تغليف اليوم:</span>
+                <strong id="sum-packaging">0 / 500 (0%)</strong>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">مواتير اليوم:</span>
+                <strong id="sum-serials">0 موتور</strong>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">مبيعات اليوم:</span>
+                <strong id="sum-sales">0 قطعة</strong>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">حضور العاملين:</span>
+                <strong id="sum-hr">0% (0/0)</strong>
+            </div>
+        </section>
+
+        <!-- شبكة الـ 12 قسم -->
+        <main class="cards-grid">
+
+            <!-- 1. التجميع -->
+            <a href="assembly.html" class="module-card">
+                <div class="card-top">
+                    <div class="card-icon bg-blue">⚙️</div>
+                    <div>
+                        <span class="card-subtitle">خط التجميع والإنتاج اليومي</span>
+                        <h3>1. التجميع</h3>
+                    </div>
+                </div>
+                <div class="card-bottom">
+                    <p id="card-assembly-count">إنتاج اليوم: 0 / 500</p>
+                    <span id="card-assembly-pct" class="card-meta">نسبة الإنجاز: 0.0%</span>
+                </div>
+            </a>
+
+            <!-- 2. التجهيزات الخارجية -->
+            <a href="prep.html" class="module-card">
+                <div class="card-top">
+                    <div class="card-icon bg-orange">🔧</div>
+                    <div>
+                        <span class="card-subtitle">متابعة الـ 9 مراحل التحضيرية</span>
+                        <h3>2. التجهيزات الخارجية</h3>
+                    </div>
+                </div>
+                <div class="card-bottom">
+                    <p id="card-prep-status" class="card-meta">لا توجد بيانات مسجلة</p>
+                </div>
+            </a>
+
+            <!-- 3. التغليف -->
+            <a href="packaging.html" class="module-card">
+                <div class="card-top">
+                    <div class="card-icon bg-amber">📦</div>
+                    <div>
+                        <span class="card-subtitle">التعبئة، التغليف والباركود</span>
+                        <h3>3. التغليف</h3>
+                    </div>
+                </div>
+                <div class="card-bottom">
+                    <p id="card-pack-count">إنتاج اليوم: 0 / 500</p>
+                    <span id="card-pack-pct" class="card-meta">نسبة الإنجاز: 0.0%</span>
+                </div>
+            </a>
+
+            <!-- 4. المخازن -->
+            <a href="warehouse.html" class="module-card">
+                <div class="card-top">
+                    <div class="card-icon bg-slate">🏪</div>
+                    <div>
+                        <span class="card-subtitle">أرصدة وحركات المخازن والمستودع</span>
+                        <h3>4. المخازن</h3>
+                    </div>
+                </div>
+                <div class="card-bottom">
+                    <p id="card-warehouse-status" class="card-meta">إدارة المخازن (يدوي)</p>
+                </div>
+            </a>
+
+            <!-- 5. المبيعات -->
+            <a href="sales.html" class="module-card">
+                <div class="card-top">
+                    <div class="card-icon bg-yellow">💰</div>
+                    <div>
+                        <span class="card-subtitle">حركات البيع والعملاء والتوزيع</span>
+                        <h3>5. المبيعات</h3>
+                    </div>
+                </div>
+                <div class="card-bottom">
+                    <p id="card-sales-count">مبيعات اليوم: 0 قطعة</p>
+                </div>
+            </a>
+
+            <!-- 6. الألومنيوم المحلي -->
+            <a href="aluminum.html" class="module-card">
+                <div class="card-top">
+                    <div class="card-icon bg-cyan">🛞</div>
+                    <div>
+                        <span class="card-subtitle">مخزون وخامات قطع الألومنيوم</span>
+                        <h3>6. الألومنيوم المحلي</h3>
+                    </div>
+                </div>
+                <div class="card-bottom">
+                    <p id="card-aluminum-status" class="card-meta">مخزون القطع المحلية</p>
+                </div>
+            </a>
+
+            <!-- 7. شؤون العاملين -->
+            <a href="hr.html" class="module-card">
+                <div class="card-top">
+                    <div class="card-icon bg-indigo">👥</div>
+                    <div>
+                        <span class="card-subtitle">الحضور، الانصراف، وشؤون الأفراد</span>
+                        <h3>7. شؤون العاملين</h3>
+                    </div>
+                </div>
+                <div class="card-bottom">
+                    <p id="card-hr-status">نسبة الحضور: 0.0% (0/0)</p>
+                </div>
+            </a>
+
+            <!-- 8. Omar Technical Center -->
+            <a href="technical.html" class="module-card">
+                <div class="card-top">
+                    <div class="card-icon bg-teal">🔬</div>
+                    <div>
+                        <span class="card-subtitle">المواصفات الفنية وفحص الجودة</span>
+                        <h3>8. Omar Technical Center</h3>
+                    </div>
+                </div>
+                <div class="card-bottom">
+                    <p id="card-tech-status">تقارير: 0 | أعطال: 0</p>
+                </div>
+            </a>
+
+            <!-- 9. الإعدادات والأهداف -->
+            <a href="settings.html" class="module-card">
+                <div class="card-top">
+                    <div class="card-icon bg-pink">🎯</div>
+                    <div>
+                        <span class="card-subtitle">أهداف الورديات وتهيئة النظام</span>
+                        <h3>9. الإعدادات والأهداف</h3>
+                    </div>
+                </div>
+                <div class="card-bottom">
+                    <p id="card-target-val">هدف اليوم: 500</p>
+                    <span id="card-target-pct" class="card-meta">إنجاز التجميع: 0.0%</span>
+                </div>
+            </a>
+
+            <!-- 10. أعطال ما بعد البيع -->
+            <a href="aftersales.html" class="module-card">
+                <div class="card-top">
+                    <div class="card-icon bg-sky">🚨</div>
+                    <div>
+                        <span class="card-subtitle">متابعة بلاغات وأعطال المواتير والسيريال</span>
+                        <h3>10. أعطال ما بعد البيع</h3>
+                    </div>
+                </div>
+                <div class="card-bottom">
+                    <p id="card-aftersales-count" class="card-meta">إجمالي الأعطال: 0</p>
+                </div>
+            </a>
+
+            <!-- 11. أرقام المواتير -->
+            <a href="serials.html" class="module-card">
+                <div class="card-top">
+                    <div class="card-icon bg-lime">⚡</div>
+                    <div>
+                        <span class="card-subtitle">المسح الفوري وإدارة السيريالات</span>
+                        <h3>11. أرقام المواتير</h3>
+                    </div>
+                </div>
+                <div class="card-bottom">
+                    <p id="card-serials-status">اليوم: 0 موتور | الإجمالي: 0</p>
+                </div>
+            </a>
+
+            <!-- 12. أوامر الشغل -->
+            <a href="work-orders.html" class="module-card">
+                <div class="card-top">
+                    <div class="card-icon bg-purple">📋</div>
+                    <div>
+                        <span class="card-subtitle">أوامر الشغل الخاصة بالتصنيع</span>
+                        <h3>12. أوامر الشغل</h3>
+                    </div>
+                </div>
+                <div class="card-bottom">
+                    <p id="card-orders-status" class="card-meta">لا توجد أوامر شغل مستحقة</p>
+                </div>
+            </a>
+
+        </main>
+    </div>
+<script src="hawa-sync.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

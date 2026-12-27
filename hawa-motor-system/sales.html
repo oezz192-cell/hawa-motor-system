@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المبيعات — نظام إدارة مصنع حوا</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #e9eff5;
+      --bg-card: #ffffff;
+      --bg-soft: #f4f7fa;
+      --text-main: #0f172a;
+      --text-muted: #526477;
+      --border: #cbd5e1;
+      --teal: #0f766e;
+      --teal-hover: #115e59;
+      --teal-soft: #f0fdfa;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+      --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+
+    html, body {
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding: 10px 12px;
+    }
+
+    .app-shell {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid #fde68a;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+
+    .brand h1 { font-size: 16.5px; font-weight: 800; line-height: 1.2; }
+    .brand p { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+    .tabs-pill {
+      display: flex;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 11px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: var(--text-main); background: rgba(15, 23, 42, 0.04); }
+    .tab-btn.active {
+      background: var(--teal);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.25);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(15, 23, 42, 0.1); }
+    .btn:active { transform: scale(0.97); }
+    .btn-dark { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-green:hover { background: var(--green-hover); }
+    .btn-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn-teal:hover { background: var(--teal-hover); }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-sm { padding: 4px 10px; font-size: 11px; border-radius: 7px; }
+
+    .stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+
+    .view-panel {
+      display: none;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      animation: viewFade 210ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view-panel.active { display: flex; flex-direction: column; gap: 10px; }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 12px;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar { padding: 14px; gap: 10px; overflow-y: auto; }
+    .main-col { padding: 12px; gap: 10px; }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 12px; font-weight: 700; color: #334155; }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--bg-soft);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .field input:focus, .field select:focus { border-color: var(--teal); background: #fff; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .filters-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .filters-row input, .filters-row select {
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-soft);
+      color: var(--text-main);
+    }
+
+    .badge-info {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid #99f6e4;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .table-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #fff;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: center; }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+      padding: 10px 8px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 8px;
+      border-bottom: 1px solid #edf2f7;
+      font-weight: 700;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr.flash-row { animation: flashRow 900ms ease; }
+    @keyframes flashRow { 0% { background: #ccfbf1; } 100% { background: transparent; } }
+
+    .empty-td { padding: 42px 12px; color: #94a3b8; font-size: 13px; font-weight: 700; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .pill-active { background: var(--green-soft); color: #166534; }
+    .pill-idle { background: #f1f5f9; color: #64748b; }
+    .pill-top { background: var(--blue-soft); color: var(--blue-hover); }
+
+    /* Modal التعديل */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 410px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: var(--transition);
+      z-index: 90;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media (max-width: 980px) {
+      html, body { height: auto; overflow: auto; }
+      .workspace { grid-template-columns: 1fr; }
+      .topbar { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">📦</div>
+        <div>
+          <h1>المبيعات</h1>
+          <p>حركات البيع والعملاء والتوزيع (تسجيل مستقل)</p>
+        </div>
+      </div>
+
+      <div class="tabs-pill" role="tablist">
+        <button type="button" class="tab-btn active" id="tab-entry" onclick="switchTab('entry')">إدخال المبيعات وحركات التسليم</button>
+        <button type="button" class="tab-btn" id="tab-models" onclick="switchTab('models')">تجميع ومبيعات الموديلات</button>
+        <button type="button" class="tab-btn" id="tab-parties" onclick="switchTab('parties')">تجميع حسب جهة الاستلام والعملاء</button>
+      </div>
+
+      <a href="index.html" class="btn btn-dark">⌂ العودة للرئيسية</a>
+    </header>
+
+    <main class="stage">
+      <!-- 1. إدخال المبيعات وحركات التسليم -->
+      <section class="view-panel active" id="view-entry">
+        <div class="workspace">
+          <aside class="card sidebar">
+            <div class="card-title">+ تسجيل حركة بيع / تسليم جديدة</div>
+            <form onsubmit="handleAddSale(event)">
+              <div class="field">
+                <label for="s-date">التاريخ</label>
+                <input type="date" id="s-date" required />
+              </div>
+
+              <div class="field">
+                <label for="s-order">رقم الطلبية</label>
+                <input type="text" id="s-order" placeholder="مثال: 009 أو ORD-1" />
+              </div>
+
+              <div class="field">
+                <label for="s-model">الموديل</label>
+                <select id="s-model"></select>
+              </div>
+
+              <div class="field">
+                <label for="s-party">جهة الاستلام / العميل</label>
+                <input type="text" id="s-party" list="parties-datalist" placeholder="مثال: مخازن البرادعي" required />
+                <datalist id="parties-datalist"></datalist>
+              </div>
+
+              <div class="field">
+                <label for="s-qty">العدد</label>
+                <input type="number" id="s-qty" min="1" placeholder="0" required />
+              </div>
+
+              <button type="submit" class="btn btn-teal" style="width:100%; justify-content:center; padding:10px; font-size:13px;">
+                حفظ حركة البيع
+              </button>
+            </form>
+          </aside>
+
+          <div class="card main-col">
+            <div class="toolbar">
+              <div class="filters-row">
+                <span>تصدير من:</span>
+                <input type="date" id="exp-from" onchange="renderEntryTable()" />
+                <span>إلى:</span>
+                <input type="date" id="exp-to" onchange="renderEntryTable()" />
+                <button type="button" class="btn btn-green btn-sm" onclick="exportEntryExcel()">تصدير Excel</button>
+              </div>
+              <span class="badge-info" id="entry-count">إجمالي حركات البيع المعروضة: 0 حركة</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>التاريخ</th>
+                    <th>رقم الطلبية</th>
+                    <th>الموديل</th>
+                    <th>العدد المباع</th>
+                    <th>جهة الاستلام</th>
+                    <th>تعديل</th>
+                    <th>حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="entry-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. تجميع ومبيعات الموديلات -->
+      <section class="view-panel" id="view-models">
+        <div class="card main-col" style="height:100%;">
+          <div class="toolbar">
+            <div class="filters-row">
+              <span class="badge-info" id="models-total">إجمالي المبيعات: 0 موتوسيكل</span>
+              <span>من:</span>
+              <input type="date" id="m-from" onchange="renderModelsSummary()" />
+              <span>إلى:</span>
+              <input type="date" id="m-to" onchange="renderModelsSummary()" />
+              <span>الموديل:</span>
+              <select id="m-filter" onchange="renderModelsSummary()"><option value="ALL">الكل</option></select>
+              <button type="button" class="btn btn-green btn-sm" onclick="exportModelsExcel()">تصدير Excel</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الموديل</th>
+                  <th>إجمالي العدد المباع</th>
+                  <th>نسبة المساهمة</th>
+                  <th>الحالة السوقية</th>
+                </tr>
+              </thead>
+              <tbody id="models-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. تجميع حسب جهة الاستلام والعملاء -->
+      <section class="view-panel" id="view-parties">
+        <div class="card main-col" style="height:100%;">
+          <div class="toolbar">
+            <div class="filters-row">
+              <span class="badge-info" id="parties-total">إجمالي التوزيع: 0 موتوسيكل</span>
+              <span>من:</span>
+              <input type="date" id="p-from" onchange="renderPartiesSummary()" />
+              <span>إلى:</span>
+              <input type="date" id="p-to" onchange="renderPartiesSummary()" />
+              <span>جهة الاستلام:</span>
+              <select id="p-filter" onchange="renderPartiesSummary()"><option value="ALL">الكل</option></select>
+              <button type="button" class="btn btn-green btn-sm" onclick="exportPartiesExcel()">تصدير Excel</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>جهة الاستلام / العميل</th>
+                  <th>إجمالي العدد المسلم</th>
+                  <th>نسبة التوزيع</th>
+                  <th>التصنيف</th>
+                </tr>
+              </thead>
+              <tbody id="parties-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- نافذة تعديل حركة بيع -->
+  <div class="modal-backdrop" id="edit-modal" onclick="closeEditModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 style="font-size:14.5px; font-weight:800;">تعديل حركة البيع</h3>
+        <button type="button" class="btn btn-sm" onclick="closeEditModal()">✕</button>
+      </div>
+      <form onsubmit="saveEditSale(event)">
+        <input type="hidden" id="ed-id" />
+        <div class="field"><label for="ed-date">التاريخ</label><input type="date" id="ed-date" required /></div>
+        <div class="field"><label for="ed-order">رقم الطلبية</label><input type="text" id="ed-order" /></div>
+        <div class="field"><label for="ed-model">الموديل</label><select id="ed-model"></select></div>
+        <div class="field"><label for="ed-party">جهة الاستلام / العميل</label><input type="text" id="ed-party" required /></div>
+        <div class="field"><label for="ed-qty">العدد</label><input type="number" id="ed-qty" min="1" required /></div>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <button type="submit" class="btn btn-teal" style="flex:1; justify-content:center;">حفظ التعديل</button>
+          <button type="button" class="btn" style="flex:1; justify-content:center;" onclick="closeEditModal()">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  const DEFAULT_MODELS = [
+        'HJ 150-4', 'HJ 150-3', 'HJ 150-3A',
+        'DY150-2B', 'DY 150-2D', 'DY 150-40A', 'DY 150-4A', 'DY 150-2A',
+        'VR 150-3A', 'VR 250 L', 'VR 150-3',
+        'CBF-150', 'CBF-200'
+    ];
+    const SALES_KEY = 'salesRecords';
+    const MODELS_KEY = 'warehouseModels';
+    const todayISO = new Date().toISOString().split('T')[0];
+    let lastFlashId = null;
+
+    function loadJson(key, fb) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fb; }
+      catch { return fb; }
+    }
+    function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function getModels() {
+      return  DEFAULT_MODELS;
+    }
+
+    function initPage() {
+      const models = getModels();
+      const opts = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+      document.getElementById('s-model').innerHTML = opts;
+      document.getElementById('ed-model').innerHTML = opts;
+      document.getElementById('m-filter').innerHTML = '<option value="ALL">الكل</option>' + opts;
+
+      ['s-date', 'exp-from', 'exp-to', 'm-from', 'm-to', 'p-from', 'p-to'].forEach(id => {
+        document.getElementById(id).value = todayISO;
+      });
+      renderEntryTable();
+    }
+
+    function switchTab(tab) {
+      ['entry', 'models', 'parties'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+        document.getElementById('view-' + t).classList.toggle('active', t === tab);
+      });
+      if (tab === 'entry') renderEntryTable();
+      if (tab === 'models') renderModelsSummary();
+      if (tab === 'parties') renderPartiesSummary();
+    }
+
+    function refreshPartyFilters(rows) {
+      const parties = [...new Set(rows.map(r => r.party).filter(Boolean))];
+      document.getElementById('parties-datalist').innerHTML = parties.map(p => `<option value="${esc(p)}"></option>`).join('');
+      const sel = document.getElementById('p-filter');
+      const cur = sel.value || 'ALL';
+      sel.innerHTML = '<option value="ALL">الكل</option>' + parties.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+      sel.value = parties.includes(cur) ? cur : 'ALL';
+    }
+
+    function handleAddSale(e) {
+      e.preventDefault();
+      const rows = loadJson(SALES_KEY, []);
+      const nextId = rows.length ? Math.max(...rows.map(r => Number(r.id) || 0)) + 1 : 1;
+      const rec = {
+        id: nextId,
+        date: document.getElementById('s-date').value,
+        orderNumber: document.getElementById('s-order').value.trim() || '-',
+        model: document.getElementById('s-model').value,
+        party: document.getElementById('s-party').value.trim(),
+        qty: Number(document.getElementById('s-qty').value) || 0
+      };
+      rows.unshift(rec);
+      saveJson(SALES_KEY, rows);
+      lastFlashId = nextId;
+      document.getElementById('s-qty').value = '';
+      toast('تم حفظ حركة البيع');
+      renderEntryTable();
+    }
+
+    function getFilteredEntryRows() {
+      const rows = loadJson(SALES_KEY, []);
+      refreshPartyFilters(rows);
+      const from = document.getElementById('exp-from').value;
+      const to = document.getElementById('exp-to').value;
+      return rows.filter(r => {
+        if (from && r.date < from) return false;
+        if (to && r.date > to) return false;
+        return true;
+      });
+    }
+
+    function renderEntryTable() {
+      const rows = getFilteredEntryRows();
+      document.getElementById('entry-count').textContent = `إجمالي حركات البيع المعروضة: ${rows.length} حركة`;
+      const tbody = document.getElementById('entry-tbody');
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-td">لا توجد حركات بيع مسجلة في هذه الفترة</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const flash = lastFlashId === r.id ? 'flash-row' : '';
+        return `<tr class="${flash}">
+          <td>${r.id}</td>
+          <td>${esc(r.date)}</td>
+          <td>${esc(r.orderNumber)}</td>
+          <td><strong>${esc(r.model)}</strong></td>
+          <td><strong>${Number(r.qty) || 0}</strong></td>
+          <td>${esc(r.party)}</td>
+          <td><button type="button" class="btn btn-blue btn-sm" onclick="openEditModal(${r.id})">تعديل</button></td>
+          <td><button type="button" class="btn btn-red btn-sm" onclick="deleteSale(${r.id})">حذف</button></td>
+        </tr>`;
+      }).join('');
+      lastFlashId = null;
+    }
+
+    function openEditModal(id) {
+      const item = loadJson(SALES_KEY, []).find(r => Number(r.id) === Number(id));
+      if (!item) return;
+      document.getElementById('ed-id').value = item.id;
+      document.getElementById('ed-date').value = item.date;
+      document.getElementById('ed-order').value = item.orderNumber === '-' ? '' : item.orderNumber;
+      document.getElementById('ed-model').value = item.model;
+      document.getElementById('ed-party').value = item.party;
+      document.getElementById('ed-qty').value = item.qty;
+      document.getElementById('edit-modal').classList.add('open');
+    }
+
+    function closeEditModal() { document.getElementById('edit-modal').classList.remove('open'); }
+
+    function saveEditSale(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('ed-id').value);
+      const rows = loadJson(SALES_KEY, []);
+      const idx = rows.findIndex(r => Number(r.id) === id);
+      if (idx === -1) return;
+      rows[idx] = {
+        id,
+        date: document.getElementById('ed-date').value,
+        orderNumber: document.getElementById('ed-order').value.trim() || '-',
+        model: document.getElementById('ed-model').value,
+        party: document.getElementById('ed-party').value.trim(),
+        qty: Number(document.getElementById('ed-qty').value) || 0
+      };
+      saveJson(SALES_KEY, rows);
+      lastFlashId = id;
+      closeEditModal();
+      toast('تم حفظ التعديل');
+      renderEntryTable();
+    }
+
+    function deleteSale(id) {
+      if (!confirm('حذف حركة البيع هذه؟')) return;
+      saveJson(SALES_KEY, loadJson(SALES_KEY, []).filter(r => Number(r.id) !== Number(id)));
+      toast('تم الحذف');
+      renderEntryTable();
+    }
+
+    function renderModelsSummary() {
+      const all = loadJson(SALES_KEY, []);
+      const from = document.getElementById('m-from').value;
+      const to = document.getElementById('m-to').value;
+      const fModel = document.getElementById('m-filter').value;
+
+      const filtered = all.filter(r => {
+        if (from && r.date < from) return false;
+        if (to && r.date > to) return false;
+        if (fModel !== 'ALL' && r.model !== fModel) return false;
+        return true;
+      });
+
+      const total = filtered.reduce((s, r) => s + (Number(r.qty) || 0), 0);
+      document.getElementById('models-total').textContent = `إجمالي المبيعات: ${total} موتوسيكل`;
+
+      const models = fModel !== 'ALL' ? [fModel] : getModels();
+      const map = {};
+      models.forEach(m => map[m] = 0);
+      filtered.forEach(r => { map[r.model] = (map[r.model] || 0) + (Number(r.qty) || 0); });
+
+      document.getElementById('models-tbody').innerHTML = Object.entries(map).map(([m, qty]) => {
+        const pct = total > 0 ? ((qty / total) * 100).toFixed(1) : '0.0';
+        const pill = qty > 0 ? '<span class="pill pill-active">نشط</span>' : '<span class="pill pill-idle">راكد</span>';
+        return `<tr><td><strong>${esc(m)}</strong></td><td>${qty}</td><td>${pct}%</td><td>${pill}</td></tr>`;
+      }).join('');
+    }
+
+    function renderPartiesSummary() {
+      const all = loadJson(SALES_KEY, []);
+      refreshPartyFilters(all);
+      const from = document.getElementById('p-from').value;
+      const to = document.getElementById('p-to').value;
+      const fParty = document.getElementById('p-filter').value;
+
+      const filtered = all.filter(r => {
+        if (from && r.date < from) return false;
+        if (to && r.date > to) return false;
+        if (fParty !== 'ALL' && r.party !== fParty) return false;
+        return true;
+      });
+
+      const total = filtered.reduce((s, r) => s + (Number(r.qty) || 0), 0);
+      document.getElementById('parties-total').textContent = `إجمالي التوزيع: ${total} موتوسيكل`;
+
+      const map = {};
+      filtered.forEach(r => { map[r.party] = (map[r.party] || 0) + (Number(r.qty) || 0); });
+      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+
+      const tbody = document.getElementById('parties-tbody');
+      if (!entries.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-td">لا توجد بيانات توزيع في هذه الفترة</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = entries.map(([party, qty], i) => {
+        const pct = total > 0 ? ((qty / total) * 100).toFixed(1) : '0.0';
+        const pill = i === 0 ? '<span class="pill pill-top">عميل رئيسي</span>' : '<span class="pill pill-active">منتظم</span>';
+        return `<tr><td><strong>${esc(party)}</strong></td><td>${qty}</td><td>${pct}%</td><td>${pill}</td></tr>`;
+      }).join('');
+    }
+
+    function downloadCsv(headers, rows, filename) {
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = filename;
+      a.click();
+      toast('تم تصدير Excel');
+    }
+
+    function exportEntryExcel() {
+      const rows = getFilteredEntryRows();
+      if (!rows.length) { toast('لا توجد بيانات للتصدير'); return; }
+      downloadCsv(['ID', 'التاريخ', 'رقم الطلبية', 'الموديل', 'العدد المباع', 'جهة الاستلام'],
+        rows.map(r => [r.id, r.date, r.orderNumber, r.model, r.qty, r.party]), 'sales_movements.csv');
+    }
+
+    function exportModelsExcel() {
+      const rows = [...document.querySelectorAll('#models-tbody tr')].map(tr => [...tr.children].map(td => td.innerText.trim()));
+      if (!rows.length) { toast('لا توجد بيانات للتصدير'); return; }
+      downloadCsv(['الموديل', 'إجمالي العدد المباع', 'نسبة المساهمة', 'الحالة السوقية'], rows, 'sales_models.csv');
+    }
+
+    function exportPartiesExcel() {
+      const rows = [...document.querySelectorAll('#parties-tbody tr')].map(tr => [...tr.children].map(td => td.innerText.trim()));
+      if (!rows.length || rows[0].length < 4) { toast('لا توجد بيانات للتصدير'); return; }
+      downloadCsv(['جهة الاستلام / العميل', 'إجمالي العدد المسلم', 'نسبة التوزيع', 'التصنيف'], rows, 'sales_parties.csv');
+    }
+
+    initPage();
+  </script>
+  <script src="hawa-sync.js"></script>
+</body>
+</html>

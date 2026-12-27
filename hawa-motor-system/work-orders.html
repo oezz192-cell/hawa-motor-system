@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أوامر الشغل — نظام إدارة مصنع حوا</title>
+  <style>
+    :root {
+      --bg-page: #eaf2f8;
+      --bg-card: #ffffff;
+      --bg-soft: #f4f8fb;
+      --text-main: #12263a;
+      --text-muted: #5a7184;
+      --border: #d5e2ec;
+      --accent: #8f1d2c;
+      --accent-hover: #6f1521;
+      --accent-soft: #fdf2f4;
+      --blue: #1d6fa5;
+      --blue-soft: #eaf4fb;
+      --green: #167c56;
+      --green-soft: #e7f6f0;
+      --amber: #b4690e;
+      --amber-soft: #fef6e7;
+      --radius: 14px;
+      --shadow: 0 6px 20px rgba(18, 38, 58, 0.06);
+      --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    .app-shell {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(143, 29, 44, 0.2);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .brand-titles h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .brand-titles p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
+    }
+
+    .btn:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 6px 14px rgba(18, 38, 58, 0.1);
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: rgba(29, 111, 165, 0.25);
+    }
+
+    .btn-green {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: rgba(22, 124, 86, 0.25);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-right {
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .panel-left {
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .kpi-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 9px 12px;
+    }
+
+    .kpi-card.blue { border-right-color: var(--blue); }
+
+    .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+    .kpi-value { font-size: 18px; font-weight: 800; margin-top: 2px; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .filters-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .filters-group input,
+    .filters-group select {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
+
+    .filters-group input[type="search"] { min-width: 220px; flex: 1; }
+
+    .table-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: right;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f1f6fa;
+      color: var(--text-main);
+      font-weight: 800;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      z-index: 1;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #edf2f7;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover { background: #f8fbfe; }
+    tbody tr.flash-row { animation: flashRow 900ms ease; }
+
+    @keyframes flashRow {
+      0% { background: #fde7ea; }
+      100% { background: transparent; }
+    }
+
+    .actions-cell { display: flex; gap: 5px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 38, 58, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 85vh;
+      overflow: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .modal-head h3 { margin: 0; font-size: 16px; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      background: #12263a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: var(--transition);
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    @media (max-width: 980px) {
+      html, body { height: auto; overflow: auto; }
+      .workspace { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { height: auto; overflow: visible; background: #fff; }
+      .topbar, .panel-right, .toolbar .btn, .actions-cell, .toast { display: none !important; }
+      .panel-left { border: 0; box-shadow: none; padding: 0; }
+      .table-wrap { overflow: visible; border: 1px solid #999; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-badge">WO</div>
+        <div class="brand-titles">
+          <h1>أوامر الشغل والتصنيع</h1>
+          <p>تسجيل ومتابعة أوامر الشغل حسب الموديل والقطعة والتواريخ</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-green" onclick="exportExcel()">تصدير Excel</button>
+        <button class="btn btn-blue" onclick="window.print()">طباعة تقرير</button>
+        <a class="btn" href="index.html">العودة للرئيسية</a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel panel-right" id="right-panel">
+        <h2 class="panel-title">إضافة أمر شغل جديد</h2>
+        <p class="panel-sub">حدّد الموديل والقطعة والعدد والملاحظات وتواريخ البدء والتسليم</p>
+
+        <form class="form-grid" id="wo-form" onsubmit="handleCreateOrder(event)">
+          <div class="field">
+            <label for="wo-model">الموديل (القائمة المعتمدة)</label>
+            <select id="wo-model" required></select>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="wo-part">النوع / القطعة</label>
+              <input type="text" id="wo-part" list="parts-datalist" placeholder="مثال: كارتيرة شمال" required />
+              <datalist id="parts-datalist">
+                <option value="كارتيرة شمال"></option>
+                <option value="كارتيرة يمين"></option>
+                <option value="وش كهرباء"></option>
+                <option value="وش زيت"></option>
+                <option value="غطا تكهات"></option>
+                <option value="وش جنزير"></option>
+              </datalist>
+            </div>
+            <div class="field">
+              <label for="wo-qty">العدد</label>
+              <input type="number" id="wo-qty" min="1" value="100" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="wo-notes">ملاحظات (اختياري)</label>
+            <input type="text" id="wo-notes" placeholder="مثال: أولوية خط التجميع" />
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="wo-start">تاريخ البدء</label>
+              <input type="date" id="wo-start" required />
+            </div>
+            <div class="field">
+              <label for="wo-due">تاريخ التسليم</label>
+              <input type="date" id="wo-due" required />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="justify-content:center; padding:10px;">
+            + إضافة أمر شغل
+          </button>
+        </form>
+      </section>
+
+      <section class="panel panel-left">
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">إجمالي الأوامر</div>
+            <div class="kpi-value" id="kpi-total-orders">0</div>
+          </div>
+          <div class="kpi-card blue">
+            <div class="kpi-label">إجمالي العدد</div>
+            <div class="kpi-value" id="kpi-total-qty">0</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filters-group">
+            <input type="search" id="search-orders" placeholder="بحث بالترتيب، الموديل، القطعة، أو الملاحظات..." oninput="renderOrders()" />
+            <select id="filter-model" onchange="renderOrders()">
+              <option value="ALL">الموديل: الكل</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الموديل</th>
+                <th>النوع / القطعة</th>
+                <th>العدد</th>
+                <th>ملاحظات</th>
+                <th>تاريخ البدء</th>
+                <th>تاريخ التسليم</th>
+                <th>تعديل وحذف</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" onclick="closeModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 id="modal-title">تعديل أمر الشغل</h3>
+        <button class="btn btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const MODELS = [
+      'HJ 150-4', 'HJ 150-3', 'HJ 150-3A',
+      'DY150-2B', 'DY 150-2D', 'DY 150-40A', 'DY 150-4A', 'DY 150-2A',
+      'VR 150-3A', 'VR 250 L', 'VR 150-3',
+      'CBF-150', 'CBF-200'
+    ];
+
+    const WO_KEY = 'hawa_work_orders_v1';
+    let lastFlashId = null;
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function initSelectors() {
+      const sel = document.getElementById('wo-model');
+      const filterModel = document.getElementById('filter-model');
+      sel.innerHTML = MODELS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      filterModel.innerHTML = '<option value="ALL">الموديل: الكل</option>' +
+        MODELS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('wo-start').value = today;
+      document.getElementById('wo-due').value = today;
+    }
+
+    function handleCreateOrder(e) {
+      e.preventDefault();
+      const orders = loadJson(WO_KEY, []);
+      const model = document.getElementById('wo-model').value;
+      const part = document.getElementById('wo-part').value.trim();
+      const qty = Number(document.getElementById('wo-qty').value);
+      const notes = document.getElementById('wo-notes').value.trim();
+      const startDate = document.getElementById('wo-start').value;
+      const dueDate = document.getElementById('wo-due').value;
+
+      if (!part || qty <= 0) return;
+
+      const id = String(Date.now()) + '-' + Math.floor(Math.random() * 1000);
+      orders.unshift({
+        id,
+        model,
+        part,
+        qty,
+        notes,
+        startDate,
+        dueDate,
+        createdAt: new Date().toISOString()
+      });
+
+      saveJson(WO_KEY, orders);
+      lastFlashId = id;
+      document.getElementById('wo-part').value = '';
+      document.getElementById('wo-notes').value = '';
+      showToast('تم إضافة أمر الشغل');
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const orders = loadJson(WO_KEY, []);
+      const q = (document.getElementById('search-orders').value || '').trim().toLowerCase();
+      const modelFilter = document.getElementById('filter-model').value;
+
+      const totalQty = orders.reduce((s, o) => s + (Number(o.qty) || 0), 0);
+      document.getElementById('kpi-total-orders').textContent = orders.length;
+      document.getElementById('kpi-total-qty').textContent = totalQty;
+
+      const numbered = orders.map((o, idx) => ({ ...o, seq: orders.length - idx }));
+
+      const filtered = numbered.filter(o => {
+        if (modelFilter !== 'ALL' && o.model !== modelFilter) return false;
+        if (!q) return true;
+        return [o.seq, o.model, o.part, o.notes].some(v => String(v || '').toLowerCase().includes(q));
+      });
+
+      const tbody = document.getElementById('orders-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:24px;">لا توجد أوامر شغل مطابقة</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => {
+        const flash = lastFlashId === o.id ? 'flash-row' : '';
+        return `
+          <tr class="${flash}">
+            <td><strong>${o.seq}</strong></td>
+            <td>${escapeHtml(o.model)}</td>
+            <td>${escapeHtml(o.part)}</td>
+            <td><strong>${Number(o.qty) || 0}</strong></td>
+            <td>${escapeHtml(o.notes || '-')}</td>
+            <td>${escapeHtml(o.startDate || '-')}</td>
+            <td>${escapeHtml(o.dueDate || '-')}</td>
+            <td class="actions-cell">
+              <button class="btn btn-sm" onclick="openEditModal('${o.id}')">تعديل</button>
+              <button class="btn btn-sm" style="color:var(--accent);" onclick="deleteOrder('${o.id}')">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      lastFlashId = null;
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.remove('open');
+    }
+
+    function openEditModal(orderId) {
+      const orders = loadJson(WO_KEY, []);
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const modelOptions = MODELS.map(m =>
+        `<option value="${escapeHtml(m)}" ${m === order.model ? 'selected' : ''}>${escapeHtml(m)}</option>`
+      ).join('');
+
+      openModal('تعديل أمر الشغل', `
+        <form class="form-grid" onsubmit="submitEditOrder(event, '${order.id}')">
+          <div class="field">
+            <label>الموديل</label>
+            <select id="ed-model" required>${modelOptions}</select>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>النوع / القطعة</label>
+              <input type="text" id="ed-part" value="${escapeHtml(order.part)}" required />
+            </div>
+            <div class="field">
+              <label>العدد</label>
+              <input type="number" id="ed-qty" min="1" value="${Number(order.qty) || 1}" required />
+            </div>
+          </div>
+          <div class="field">
+            <label>ملاحظات</label>
+            <input type="text" id="ed-notes" value="${escapeHtml(order.notes || '')}" />
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>تاريخ البدء</label>
+              <input type="date" id="ed-start" value="${escapeHtml(order.startDate || '')}" required />
+            </div>
+            <div class="field">
+              <label>تاريخ التسليم</label>
+              <input type="date" id="ed-due" value="${escapeHtml(order.dueDate || '')}" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="justify-content:center;">حفظ التعديلات</button>
+        </form>
+      `);
+    }
+
+    function submitEditOrder(e, orderId) {
+      e.preventDefault();
+      const orders = loadJson(WO_KEY, []);
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+
+      orders[idx].model = document.getElementById('ed-model').value;
+      orders[idx].part = document.getElementById('ed-part').value.trim();
+      orders[idx].qty = Number(document.getElementById('ed-qty').value);
+      orders[idx].notes = document.getElementById('ed-notes').value.trim();
+      orders[idx].startDate = document.getElementById('ed-start').value;
+      orders[idx].dueDate = document.getElementById('ed-due').value;
+
+      saveJson(WO_KEY, orders);
+      lastFlashId = orderId;
+      closeModal();
+      showToast('تم حفظ التعديل');
+      renderOrders();
+    }
+
+    function deleteOrder(orderId) {
+      if (!confirm('حذف أمر الشغل هذا؟')) return;
+      const orders = loadJson(WO_KEY, []).filter(o => o.id !== orderId);
+      saveJson(WO_KEY, orders);
+      showToast('تم حذف الأمر');
+      renderOrders();
+    }
+
+    function exportExcel() {
+      const orders = loadJson(WO_KEY, []);
+      if (!orders.length) {
+        showToast('لا توجد بيانات للتصدير');
+        return;
+      }
+
+      const rows = orders.map((o, idx) => ({
+        '#': orders.length - idx,
+        'الموديل': o.model,
+        'النوع / القطعة': o.part,
+        'العدد': o.qty,
+        'ملاحظات': o.notes || '',
+        'تاريخ البدء': o.startDate || '',
+        'تاريخ التسليم': o.dueDate || ''
+      }));
+
+      const headers = Object.keys(rows[0]);
+      const csvLines = [
+        headers.join(','),
+        ...rows.map(row => headers.map(h => `"${String(row[h] ?? '').replace(/"/g, '""')}"`).join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'work_orders.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف Excel');
+    }
+
+    initSelectors();
+    renderOrders();
+  </script>
+  <script src="hawa-sync.js"></script>
+</body>
+</html>

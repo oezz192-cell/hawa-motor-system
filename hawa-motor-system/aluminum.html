@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الألومنيوم المحلي — نظام إدارة مصنع حوا</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #e8eef5;
+      --bg-card: #ffffff;
+      --bg-soft: #f4f7fb;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #f0fdfa;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+      --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+
+    html, body {
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding: 10px 12px;
+    }
+
+    .app-shell {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+
+    .brand h1 { font-size: 16.5px; font-weight: 800; line-height: 1.2; }
+    .brand p { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
+    }
+
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(15, 23, 42, 0.1); }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-green:hover { background: var(--green-hover); }
+    .btn-dark { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-sm { padding: 4px 10px; font-size: 11px; border-radius: 7px; }
+
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-right { padding: 14px; gap: 10px; overflow-y: auto; }
+    .panel-left { padding: 12px; gap: 10px; }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 800;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 12px; font-weight: 700; color: #334155; }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--bg-soft);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); background: #fff; }
+
+    /* قائمة اختيار متعددة للقطع */
+    .parts-box {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      border-radius: 10px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      max-height: 155px;
+      overflow-y: auto;
+    }
+
+    .part-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 5px 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .part-check input { width: 14px; height: 14px; accent-color: var(--accent); }
+    .part-check.disabled { opacity: 0.5; pointer-events: none; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .check-row input { width: 16px; height: 16px; accent-color: var(--green); }
+
+    /* المؤشرات الذكية */
+    .indicators-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ind-card {
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid transparent;
+    }
+
+    .ind-ready { background: var(--green-soft); color: #166534; border-color: #bbf7d0; }
+    .ind-ok { background: var(--green-soft); color: #166534; border-color: #bbf7d0; }
+    .ind-deficit {
+      background: var(--red-soft);
+      color: #991b1b;
+      border-color: #fecaca;
+      animation: pulseDef 1.8s infinite;
+    }
+    .ind-low { background: var(--amber-soft); color: #92400e; border-color: #fde68a; }
+
+    @keyframes pulseDef {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.2); }
+      50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0); }
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .filters-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filters-group label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .filters-group select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-soft);
+      color: var(--text-main);
+    }
+
+    .table-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #fff;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: center; }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+      padding: 10px 8px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      font-weight: 700;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    /* ألوان حالة الصفوف المطلوبة */
+    tbody tr.row-new { background: #ffffff; }
+    tbody tr.row-new:hover { background: #f8fafc; }
+
+    tbody tr.row-partial { background: #fef9c3; }
+    tbody tr.row-partial:hover { background: #fef08a; }
+
+    tbody tr.row-depleted { background: #fee2e2; }
+    tbody tr.row-depleted:hover { background: #fecaca; }
+
+    tbody tr.flash-row { animation: flashRow 900ms ease; }
+    @keyframes flashRow { 0% { background: #dcfce7; } 100% { background: transparent; } }
+
+    .part-btn {
+      border: 1px dashed #94a3b8;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-main);
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .part-btn:hover { border-style: solid; border-color: var(--accent); color: var(--accent); }
+
+    .order-badge {
+      display: inline-block;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .qty-total { color: var(--text-main); font-weight: 800; }
+    .qty-avail-ok { color: var(--green); font-weight: 800; }
+    .qty-avail-low { color: var(--amber); font-weight: 800; }
+    .qty-avail-zero { color: var(--red); font-weight: 800; }
+    .deduct-tag {
+      display: inline-block;
+      background: rgba(15, 23, 42, 0.06);
+      color: #334155;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      margin-right: 4px;
+    }
+    .depleted-tag {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-right: 4px;
+    }
+
+    .empty-td { padding: 40px 12px; color: #94a3b8; font-size: 13px; font-weight: 700; }
+
+    /* Modal التعديل والقطع */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .parts-popover-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .parts-chip {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: var(--transition);
+      z-index: 90;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media (max-width: 980px) {
+      html, body { height: auto; overflow: auto; }
+      .workspace { grid-template-columns: 1fr; }
+      .indicators-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🔩</div>
+        <div>
+          <h1>الألومنيوم المحلي</h1>
+          <p>مخزون وحساب قطع الألومنيوم</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="index.html" class="btn btn-dark">⌂ العودة للرئيسية</a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- اليمين: تسجيل وتوريد قطع ألومنيوم جديدة -->
+      <aside class="panel panel-right">
+        <div class="panel-title">+ تسجيل وتوريد قطع ألومنيوم جديدة للمخزون</div>
+
+        <form id="alu-form" onsubmit="handleAddSupply(event)">
+          <div class="field">
+            <label for="alu-date">التاريخ</label>
+            <input type="date" id="alu-date" required />
+          </div>
+
+          <div class="field">
+            <label for="alu-order">الطلبية (من المخازن)</label>
+            <select id="alu-order" onchange="syncModelFromOrder()">
+              <option value="">بدون طلبية</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="alu-model">الموديل / التجميعة</label>
+            <select id="alu-model" onchange="renderAll()"></select>
+          </div>
+
+          <div class="field">
+            <label>القطع (اختيار واحد أو أكتر)</label>
+            <div class="parts-box" id="alu-parts-box"></div>
+            <label class="check-row" for="alu-all-parts">
+              <input type="checkbox" id="alu-all-parts" onchange="toggleAllParts()" />
+              <span>إضافة لجميع القطع (طقم كامل)</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="alu-qty">العدد (إجمالي الكمية)</label>
+            <input type="number" id="alu-qty" min="1" placeholder="0" required />
+          </div>
+
+          <button type="submit" class="btn btn-green" style="width:100%; justify-content:center; padding:10px; font-size:13px;">
+            حفظ وتوريد
+          </button>
+        </form>
+      </aside>
+
+      <!-- الشمال: المؤشرات + الفلاتر + تصدير Excel + الجدول -->
+      <section class="panel panel-left">
+        <div class="indicators-strip">
+          <div class="ind-card ind-ready">
+            <span>مواتير جاهزة للتجميع</span>
+            <strong id="ind-ready">0</strong>
+          </div>
+          <div class="ind-card ind-ok" id="ind-deficit-card">
+            <span id="ind-deficit-text">لا يوجد عجز</span>
+            <strong id="ind-deficit-icon">✔</strong>
+          </div>
+          <div class="ind-card ind-low">
+            <span>القطعة الأقل</span>
+            <strong id="ind-lowest">-</strong>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filters-group">
+            <label for="filter-status">حالة الطلبيّة:</label>
+            <select id="filter-status" onchange="renderTable()">
+              <option value="ALL">جميع الطلبيات</option>
+              <option value="NEW">جديد / لم يُسحب (أبيض)</option>
+              <option value="PARTIAL">قيد السحب (أصفر)</option>
+              <option value="DEPLETED">نفذت / صفر (أحمر)</option>
+            </select>
+
+            <label for="filter-model">الموديل:</label>
+            <select id="filter-model" onchange="renderAll()">
+              <option value="ALL">الكل</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn btn-green btn-sm" onclick="exportExcel()">تصدير Excel</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>التاريخ</th>
+                <th>الطلبية</th>
+                <th>الموديل</th>
+                <th>القطع</th>
+                <th>المتاح / الخصم</th>
+                <th>إجمالي الكمية</th>
+                <th>تعديل</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="alu-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- نافذة عرض القطع المختارة -->
+  <div class="modal-backdrop" id="parts-modal" onclick="closePartsModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 id="parts-modal-title" style="font-size:14px; font-weight:800;">القطع المختارة</h3>
+        <button type="button" class="btn btn-sm" onclick="closePartsModal()">✕</button>
+      </div>
+      <div class="parts-popover-list" id="parts-modal-list"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل حركة توريد -->
+  <div class="modal-backdrop" id="edit-modal" onclick="closeEditModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 style="font-size:14.5px; font-weight:800;">تعديل حركة التوريد</h3>
+        <button type="button" class="btn btn-sm" onclick="closeEditModal()">✕</button>
+      </div>
+      <form onsubmit="saveEdit(event)">
+        <input type="hidden" id="ed-id" />
+        <div class="field">
+          <label for="ed-date">التاريخ</label>
+          <input type="date" id="ed-date" required />
+        </div>
+        <div class="field">
+          <label for="ed-order">الطلبية (من المخازن)</label>
+          <select id="ed-order">
+            <option value="">بدون طلبية</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ed-model">الموديل / التجميعة</label>
+          <select id="ed-model"></select>
+        </div>
+        <div class="field">
+          <label>القطع المختارة</label>
+          <div class="parts-box" id="ed-parts-box"></div>
+          <label class="check-row" for="ed-all-parts">
+            <input type="checkbox" id="ed-all-parts" onchange="toggleEditAllParts()" />
+            <span>جميع القطع (طقم كامل)</span>
+          </label>
+        </div>
+        <div class="field">
+          <label for="ed-qty">إجمالي الكمية</label>
+          <input type="number" id="ed-qty" min="1" required />
+        </div>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <button type="submit" class="btn btn-green" style="flex:1; justify-content:center;">حفظ التعديل</button>
+          <button type="button" class="btn" style="flex:1; justify-content:center;" onclick="closeEditModal()">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_MODELS = [
+      'HJ 150-4', 'HJ 150-3', 'HJ 150-3A',
+      'DY150-2B', 'DY 150-2D', 'DY 150-40A', 'DY 150-4A', 'DY 150-2A',
+      'VR 150-3A', 'VR 250 L', 'VR 150-3',
+      'CBF-150', 'CBF-200'
+    ];
+
+    const PARTS = [
+      'كارتيرة شمال',
+      'كارتيرة يمين',
+      'وش زيت',
+      'وش كهرباء',
+      'غطاء تكهات',
+      'وش الجنزير',
+    ];
+
+    const ALU_KEY = 'localAluminumRecords';
+    const ASM_KEY = 'assemblyRecords';
+    const WAREHOUSE_KEY = 'warehouseOrders';
+    const todayISO = new Date().toISOString().split('T')[0];
+    let lastFlashId = null;
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function getWarehouseOrdersList() {
+      const raw = loadJson(WAREHOUSE_KEY, []);
+      if (!Array.isArray(raw)) return [];
+      return raw.map((o, idx) => {
+        const code = String(o.orderNumber ?? o.orderNo ?? o.orderCode ?? o.order ?? o.code ?? o.id ?? (idx + 1)).trim();
+        const model = String(o.model ?? '').trim();
+        const qty = Number(o.qty ?? o.quantity ?? 0) || 0;
+        const label = model ? `${code} — ${model}${qty ? ` (${qty})` : ''}` : code;
+        return { code, model, qty, label };
+      }).filter(o => o.code);
+    }
+
+    function populateOrderSelectors() {
+      const orders = getWarehouseOrdersList();
+      const opts = '<option value="">بدون طلبية</option>' +
+        orders.map(o => `<option value="${escapeHtml(o.code)}" data-model="${escapeHtml(o.model)}">${escapeHtml(o.label)}</option>`).join('');
+
+      const aluOrder = document.getElementById('alu-order');
+      const edOrder = document.getElementById('ed-order');
+      const prevAlu = aluOrder.value;
+      const prevEd = edOrder.value;
+
+      aluOrder.innerHTML = opts;
+      edOrder.innerHTML = opts;
+
+      if (prevAlu && Array.from(aluOrder.options).some(op => op.value === prevAlu)) aluOrder.value = prevAlu;
+      if (prevEd && Array.from(edOrder.options).some(op => op.value === prevEd)) edOrder.value = prevEd;
+    }
+
+    function syncModelFromOrder() {
+      const sel = document.getElementById('alu-order');
+      const opt = sel.options[sel.selectedIndex];
+      const model = opt ? opt.dataset.model : '';
+      if (model && DEFAULT_MODELS.includes(model)) {
+        document.getElementById('alu-model').value = model;
+        renderAll();
+      }
+    }
+
+    function buildPartsChecks(containerId, namePrefix, selected = []) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = PARTS.map(p => {
+        const checked = selected.includes(p) ? 'checked' : '';
+        return `
+          <label class="part-check" data-part-label>
+            <input type="checkbox" name="${namePrefix}" value="${escapeHtml(p)}" ${checked} />
+            <span>${escapeHtml(p)}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function getSelectedParts(namePrefix, allCheckboxId) {
+      if (document.getElementById(allCheckboxId).checked) return ['جميع القطع'];
+      return Array.from(document.querySelectorAll(`input[name="${namePrefix}"]:checked`)).map(el => el.value);
+    }
+
+    function toggleAllParts() {
+      const isAll = document.getElementById('alu-all-parts').checked;
+      document.querySelectorAll('#alu-parts-box input[type="checkbox"]').forEach(cb => {
+        cb.disabled = isAll;
+        cb.closest('.part-check').classList.toggle('disabled', isAll);
+      });
+    }
+
+    function toggleEditAllParts() {
+      const isAll = document.getElementById('ed-all-parts').checked;
+      document.querySelectorAll('#ed-parts-box input[type="checkbox"]').forEach(cb => {
+        cb.disabled = isAll;
+        cb.closest('.part-check').classList.toggle('disabled', isAll);
+      });
+    }
+
+    function initSelectors() {
+      const modelOpts = DEFAULT_MODELS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      document.getElementById('alu-date').value = todayISO;
+      document.getElementById('alu-model').innerHTML = modelOpts;
+      document.getElementById('ed-model').innerHTML = modelOpts;
+      document.getElementById('filter-model').innerHTML = '<option value="ALL">الكل</option>' + modelOpts;
+
+      populateOrderSelectors();
+      buildPartsChecks('alu-parts-box', 'alu-part-cb', [PARTS[0]]);
+      buildPartsChecks('ed-parts-box', 'ed-part-cb', []);
+    }
+
+    function handleAddSupply(e) {
+      e.preventDefault();
+      const date = document.getElementById('alu-date').value;
+      const orderCode = document.getElementById('alu-order').value.trim();
+      const model = document.getElementById('alu-model').value;
+      const parts = getSelectedParts('alu-part-cb', 'alu-all-parts');
+      const qty = Number(document.getElementById('alu-qty').value) || 0;
+
+      if (!date || qty <= 0) return;
+      if (!parts.length) {
+        showToast('اختاري قطعة واحدة على الأقل أو علمي على جميع القطع');
+        return;
+      }
+
+      const list = loadJson(ALU_KEY, []);
+      const nextId = list.length ? Math.max(...list.map(x => Number(x.id) || 0)) + 1 : 1;
+      list.unshift({
+        id: nextId,
+        date,
+        orderCode,
+        model,
+        parts,
+        part: parts.length === 1 ? parts[0] : parts.join('، '),
+        qty,
+        type: 'IN'
+      });
+      saveJson(ALU_KEY, list);
+
+      lastFlashId = nextId;
+      document.getElementById('alu-qty').value = '';
+      showToast(`تم توريد ${qty} وحدة`);
+      renderAll();
+    }
+
+    // توزيع خصم التجميع (FIFO) على دفعات الألومنيوم لكل موديل
+    function getBatchesWithAssemblyDeduction() {
+      const supplies = loadJson(ALU_KEY, []).map(r => {
+        const parts = Array.isArray(r.parts) && r.parts.length
+          ? r.parts
+          : (r.part === 'جميع القطع' ? ['جميع القطع'] : [r.part || PARTS[0]]);
+        return {
+          ...r,
+          id: Number(r.id) || 0,
+          orderCode: String(r.orderCode ?? r.orderNo ?? r.order ?? '').trim(),
+          parts,
+          qty: Number(r.qty) || 0
+        };
+      });
+
+      const assembly = loadJson(ASM_KEY, []);
+      const assemblyByModel = {};
+      assembly.forEach(a => {
+        const m = a.model || '';
+        const used = Number(a.produced ?? a.production ?? 0) || 0;
+        if (used > 0) assemblyByModel[m] = (assemblyByModel[m] || 0) + used;
+      });
+
+      const remainingByModel = { ...assemblyByModel };
+      const chrono = [...supplies].sort((a, b) => {
+        const d = String(a.date || '').localeCompare(String(b.date || ''));
+        return d !== 0 ? d : a.id - b.id;
+      });
+
+      const calcMap = {};
+      chrono.forEach(batch => {
+        const remAssembly = remainingByModel[batch.model] || 0;
+        const deducted = Math.min(batch.qty, Math.max(0, remAssembly));
+        remainingByModel[batch.model] = Math.max(0, remAssembly - deducted);
+        const available = Math.max(0, batch.qty - deducted);
+
+        let status = 'NEW';
+        if (batch.qty > 0 && available === 0) status = 'DEPLETED';
+        else if (deducted > 0) status = 'PARTIAL';
+
+        calcMap[batch.id] = { deducted, available, status };
+      });
+
+      return supplies.map(b => {
+        const info = calcMap[b.id] || { deducted: 0, available: b.qty, status: 'NEW' };
+        return { ...b, ...info };
+      });
+    }
+
+    function computeIndicators() {
+      const filterModel = document.getElementById('filter-model').value;
+      const targetModel = filterModel !== 'ALL' ? filterModel : document.getElementById('alu-model').value;
+
+      const batches = getBatchesWithAssemblyDeduction().filter(r => r.model === targetModel);
+      const partBal = {};
+      PARTS.forEach(p => { partBal[p] = 0; });
+
+      batches.forEach(b => {
+        if (b.parts.includes('جميع القطع')) {
+          PARTS.forEach(p => { partBal[p] += b.available; });
+        } else {
+          b.parts.forEach(p => {
+            if (partBal[p] !== undefined) partBal[p] += b.available;
+          });
+        }
+      });
+
+      const entries = Object.entries(partBal).sort((a, b) => a[1] - b[1]);
+      const lowest = entries[0] || ['-', 0];
+      const readyMotors = Math.max(0, lowest[1]);
+      const hasZero = lowest[1] <= 0;
+
+      document.getElementById('ind-ready').textContent = readyMotors;
+      document.getElementById('ind-lowest').textContent = `${lowest[0]} (${lowest[1]})`;
+
+      const defCard = document.getElementById('ind-deficit-card');
+      const defText = document.getElementById('ind-deficit-text');
+      const defIcon = document.getElementById('ind-deficit-icon');
+
+      if (hasZero) {
+        defCard.className = 'ind-card ind-deficit';
+        defText.textContent = `نفذت / 0 في ${lowest[0]}`;
+        defIcon.textContent = '⚠';
+      } else {
+        defCard.className = 'ind-card ind-ok';
+        defText.textContent = 'لا يوجد عجز';
+        defIcon.textContent = '✔';
+      }
+    }
+
+    function openPartsModal(id) {
+      const batch = getBatchesWithAssemblyDeduction().find(b => b.id === Number(id));
+      if (!batch) return;
+      document.getElementById('parts-modal-title').textContent = `قطع الطلبيّة #${batch.id} (${batch.model})`;
+      document.getElementById('parts-modal-list').innerHTML = batch.parts
+        .map(p => `<span class="parts-chip">${escapeHtml(p)}</span>`)
+        .join('');
+      document.getElementById('parts-modal').classList.add('open');
+    }
+
+    function closePartsModal() {
+      document.getElementById('parts-modal').classList.remove('open');
+    }
+
+    function renderTable() {
+      const fStatus = document.getElementById('filter-status').value;
+      const fModel = document.getElementById('filter-model').value;
+
+      const rows = getBatchesWithAssemblyDeduction().filter(r => {
+        if (fStatus !== 'ALL' && r.status !== fStatus) return false;
+        if (fModel !== 'ALL' && r.model !== fModel) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('alu-tbody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="empty-td">لا توجد طلبيات مسجلة بعد — ابدأي بتسجيل التوريد من القائمة اليمنى</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const flash = lastFlashId === r.id ? 'flash-row' : '';
+        const rowClass = r.status === 'DEPLETED' ? 'row-depleted' : (r.status === 'PARTIAL' ? 'row-partial' : 'row-new');
+
+        const orderCell = r.orderCode
+          ? `<span class="order-badge">${escapeHtml(r.orderCode)}</span>`
+          : '<span style="color:#94a3b8;">-</span>';
+
+        const partsCell = r.parts.includes('جميع القطع')
+          ? '<span>جميع القطع</span>'
+          : r.parts.length === 1
+            ? `<span>${escapeHtml(r.parts[0])}</span>`
+            : `<button type="button" class="part-btn" onclick="openPartsModal(${r.id})">${r.parts.length} قطع (عرض)</button>`;
+
+        const availClass = r.available === 0 ? 'qty-avail-zero' : (r.status === 'PARTIAL' ? 'qty-avail-low' : 'qty-avail-ok');
+        const deductHtml = r.deducted > 0 ? `<span class="deduct-tag">خصم: -${r.deducted}</span>` : '';
+        const depletedHtml = r.status === 'DEPLETED' ? `<span class="depleted-tag">نفذت</span>` : '';
+
+        return `
+          <tr class="${rowClass} ${flash}">
+            <td>${escapeHtml(r.id)}</td>
+            <td>${escapeHtml(r.date)}</td>
+            <td>${orderCell}</td>
+            <td>${escapeHtml(r.model)}</td>
+            <td>${partsCell}</td>
+            <td><span class="${availClass}">${r.available}</span> ${deductHtml} ${depletedHtml}</td>
+            <td><span class="qty-total">${r.qty}</span></td>
+            <td><button type="button" class="btn btn-blue btn-sm" onclick="openEditModal(${r.id})">تعديل</button></td>
+            <td><button type="button" class="btn btn-red btn-sm" onclick="deleteSupply(${r.id})">حذف</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      lastFlashId = null;
+    }
+
+    function renderAll() {
+      populateOrderSelectors();
+      computeIndicators();
+      renderTable();
+    }
+
+    function openEditModal(id) {
+      const list = loadJson(ALU_KEY, []);
+      const item = list.find(x => Number(x.id) === Number(id));
+      if (!item) return;
+
+      populateOrderSelectors();
+
+      const parts = Array.isArray(item.parts) && item.parts.length
+        ? item.parts
+        : (item.part === 'جميع القطع' ? ['جميع القطع'] : [item.part || PARTS[0]]);
+
+      const isAll = parts.includes('جميع القطع');
+      const existingOrder = String(item.orderCode ?? item.orderNo ?? item.order ?? '').trim();
+      const edOrder = document.getElementById('ed-order');
+      if (existingOrder && !Array.from(edOrder.options).some(op => op.value === existingOrder)) {
+        const extra = document.createElement('option');
+        extra.value = existingOrder;
+        extra.textContent = existingOrder;
+        edOrder.appendChild(extra);
+      }
+
+      document.getElementById('ed-id').value = item.id;
+      document.getElementById('ed-date').value = item.date;
+      edOrder.value = existingOrder;
+      document.getElementById('ed-model').value = item.model;
+      document.getElementById('ed-all-parts').checked = isAll;
+      buildPartsChecks('ed-parts-box', 'ed-part-cb', isAll ? [] : parts);
+      toggleEditAllParts();
+      document.getElementById('ed-qty').value = item.qty;
+      document.getElementById('edit-modal').classList.add('open');
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.remove('open');
+    }
+
+    function saveEdit(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('ed-id').value);
+      const parts = getSelectedParts('ed-part-cb', 'ed-all-parts');
+      if (!parts.length) {
+        showToast('اختاري قطعة واحدة على الأقل');
+        return;
+      }
+
+      const list = loadJson(ALU_KEY, []);
+      const idx = list.findIndex(x => Number(x.id) === id);
+      if (idx === -1) return;
+
+      list[idx].date = document.getElementById('ed-date').value;
+      list[idx].orderCode = document.getElementById('ed-order').value.trim();
+      list[idx].model = document.getElementById('ed-model').value;
+      list[idx].parts = parts;
+      list[idx].part = parts.length === 1 ? parts[0] : parts.join('، ');
+      list[idx].qty = Number(document.getElementById('ed-qty').value) || 0;
+
+      saveJson(ALU_KEY, list);
+      lastFlashId = id;
+      closeEditModal();
+      showToast('تم حفظ التعديل');
+      renderAll();
+    }
+
+    function deleteSupply(id) {
+      if (!confirm('حذف حركة التوريد هذه؟')) return;
+      const list = loadJson(ALU_KEY, []).filter(x => Number(x.id) !== Number(id));
+      saveJson(ALU_KEY, list);
+      showToast('تم حذف الحركة');
+      renderAll();
+    }
+
+    function exportExcel() {
+      const fStatus = document.getElementById('filter-status').value;
+      const fModel = document.getElementById('filter-model').value;
+      const rows = getBatchesWithAssemblyDeduction().filter(r => {
+        if (fStatus !== 'ALL' && r.status !== fStatus) return false;
+        if (fModel !== 'ALL' && r.model !== fModel) return false;
+        return true;
+      });
+      if (!rows.length) { showToast('لا توجد حركات للتصدير'); return; }
+
+      const headers = ['ID', 'التاريخ', 'الطلبية', 'الموديل', 'القطع', 'المتاح', 'الخصم من التجميع', 'إجمالي الكمية', 'الحالة'];
+      const lines = [
+        headers.join(','),
+        ...rows.map(r => [
+          r.id,
+          r.date,
+          r.orderCode || '',
+          r.model,
+          r.parts.join(' / '),
+          r.available,
+          -r.deducted,
+          r.qty,
+          r.status === 'DEPLETED' ? 'نفذت' : (r.status === 'PARTIAL' ? 'قيد السحب' : 'جديد')
+        ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'local_aluminum_batches.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف Excel');
+    }
+
+    initSelectors();
+    renderAll();
+  </script>
+  <script src="hawa-sync.js"></script>
+</body>
+</html>
