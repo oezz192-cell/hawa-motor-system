@@ -6,25 +6,26 @@
   <title>التجهيزات الخارجية — نظام إدارة مصنع حوا</title>
   <style>
     :root {
-      --bg-page: #eaf2f8;
-      --bg-card: #ffffff;
-      --bg-soft: #f4f8fb;
-      --text-main: #12263a;
-      --text-muted: #5a7184;
-      --border: #d5e2ec;
-      --accent: #0f766e;
-      --accent-hover: #115e59;
-      --accent-soft: #f0fdfa;
-      --blue: #1d6fa5;
-      --blue-soft: #eaf4fb;
-      --green: #167c56;
-      --green-soft: #e7f6f0;
-      --amber: #b4690e;
-      --amber-soft: #fef6e7;
-      --red: #b91c1c;
-      --red-soft: #fef2f2;
+      --bg-page: #eef3ef;
+      --bg-card: #fcfdfb;
+      --bg-soft: #f4f7f5;
+      --bg-entry: #faf7f2;
+      --text-main: #23302a;
+      --text-muted: #5d6f66;
+      --border: #d5dfd9;
+      --accent: #3d6b63;
+      --accent-hover: #2f544e;
+      --accent-soft: #e6f0ed;
+      --blue: #4c6f82;
+      --blue-soft: #eaf1f5;
+      --green: #2d6a54;
+      --green-soft: #e6f2ec;
+      --amber: #9c6b27;
+      --amber-soft: #f9f1e4;
+      --red: #9e4747;
+      --red-soft: #f8eaea;
       --radius: 14px;
-      --shadow: 0 6px 20px rgba(18, 38, 58, 0.06);
+      --shadow: 0 6px 20px rgba(35, 48, 42, 0.06);
       --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -49,7 +50,7 @@
     }
 
     .topbar {
-      background: var(--bg-card);
+      background: linear-gradient(120deg, #ffffff 0%, #f3f7f5 100%);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 10px 16px;
@@ -69,7 +70,7 @@
       border-radius: 12px;
       background: var(--accent-soft);
       color: var(--accent);
-      border: 1px solid rgba(15, 118, 110, 0.25);
+      border: 1px solid rgba(61, 107, 99, 0.28);
       display: grid;
       place-items: center;
       font-weight: 800;
@@ -103,7 +104,7 @@
     .tab-btn.active {
       background: var(--accent);
       color: #fff;
-      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.25);
+      box-shadow: 0 3px 10px rgba(61, 107, 99, 0.25);
     }
 
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -124,12 +125,12 @@
       transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
     }
 
-    .btn:hover { transform: translateY(-1.5px); box-shadow: 0 6px 14px rgba(18, 38, 58, 0.1); }
+    .btn:hover { transform: translateY(-1.5px); box-shadow: 0 6px 14px rgba(35, 48, 42, 0.1); }
     .btn:active { transform: scale(0.97); }
 
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     .btn-primary:hover { background: var(--accent-hover); }
-    .btn-green { background: var(--green-soft); color: var(--green); border-color: rgba(22, 124, 86, 0.25); }
+    .btn-green { background: var(--green-soft); color: var(--green); border-color: rgba(45, 106, 84, 0.25); }
     .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
 
     .workspace {
@@ -151,7 +152,13 @@
       overflow: hidden;
     }
 
-    .panel-right { padding: 14px; gap: 10px; overflow-y: auto; }
+    .panel-right {
+      background: var(--bg-entry);
+      border-color: #e2dbd0;
+      padding: 14px;
+      gap: 10px;
+      overflow-y: auto;
+    }
     .panel-left { padding: 12px; gap: 10px; }
 
     .panel-title { font-size: 15px; font-weight: 800; margin: 0 0 2px; }
@@ -162,24 +169,25 @@
       grid-template-columns: 1fr auto 1fr;
       gap: 6px;
       align-items: center;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
+      background: #f1ece4;
+      border: 1px solid #ddd4c7;
       border-radius: 12px;
       padding: 8px;
     }
 
     .date-nav input[type="date"] {
-      border: 1px solid var(--border);
-      background: #fff;
+      border: 1px solid #d5cbc0;
+      background: #fcfaf7;
       border-radius: 9px;
       padding: 6px 8px;
       font-size: 12.5px;
       font-weight: 700;
+      color: var(--text-main);
     }
 
     .day-badge-box {
       background: var(--accent-soft);
-      border: 1px solid rgba(15, 118, 110, 0.22);
+      border: 1px solid rgba(61, 107, 99, 0.24);
       border-radius: 11px;
       padding: 9px 12px;
       display: flex;
@@ -193,11 +201,11 @@
     .form-grid { display: flex; flex-direction: column; gap: 10px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #34443c; }
     .field input, .field select {
       width: 100%;
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
+      border: 1px solid #dad2c7;
+      background: #f4efe8;
       color: var(--text-main);
       border-radius: 10px;
       padding: 8px 10px;
@@ -215,15 +223,15 @@
     }
 
     .kpi-card {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
+      background: #eef4f2;
+      border: 1px solid #cfe0da;
       border-right: 4px solid var(--accent);
       border-radius: 12px;
       padding: 9px 12px;
     }
-    .kpi-card.blue { border-right-color: var(--blue); }
-    .kpi-card.green { border-right-color: var(--green); }
-    .kpi-card.amber { border-right-color: var(--amber); }
+    .kpi-card.blue { background: #edf2f5; border-color: #cedbe3; border-right-color: var(--blue); }
+    .kpi-card.green { background: #ebf5f0; border-color: #c8e2d5; border-right-color: var(--green); }
+    .kpi-card.amber { background: #fbf4e8; border-color: #ead7b7; border-right-color: var(--amber); }
 
     .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 700; }
     .kpi-value { font-size: 18px; font-weight: 800; margin-top: 2px; }
@@ -244,6 +252,7 @@
       border-radius: 9px;
       padding: 6px 10px;
       font-size: 12.5px;
+      color: var(--text-main);
     }
 
     .table-wrap {
@@ -259,16 +268,22 @@
     thead th {
       position: sticky;
       top: 0;
-      background: #f1f6fa;
-      color: var(--text-main);
+      background: linear-gradient(180deg, #e3efeb 0%, #d4e5df 100%);
+      color: #1f3530;
       font-weight: 800;
       padding: 10px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid #9abcb2;
       white-space: nowrap;
       z-index: 1;
     }
-    tbody td { padding: 9px 10px; border-bottom: 1px solid #edf2f7; vertical-align: middle; white-space: nowrap; }
-    tbody tr:hover { background: #f8fbfe; }
+    tbody td { padding: 9px 10px; border-bottom: 1px solid #e4ebe7; vertical-align: middle; white-space: nowrap; }
+
+    /* ألوان خفيفة ومتنوعة لصفوف الجدول */
+    tbody tr:nth-child(4n + 1) { background: #ffffff; }
+    tbody tr:nth-child(4n + 2) { background: #f3f7f4; }
+    tbody tr:nth-child(4n + 3) { background: #faf6ef; }
+    tbody tr:nth-child(4n + 4) { background: #f6f3f7; }
+    tbody tr:hover { background: #e5efe9 !important; }
     tbody tr.flash-row { animation: flashRow 900ms ease; }
 
     @keyframes flashRow {
@@ -292,7 +307,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(18, 38, 58, 0.45);
+      background: rgba(35, 48, 42, 0.42);
       display: none;
       align-items: center;
       justify-content: center;
@@ -303,8 +318,9 @@
 
     .modal-card {
       width: 100%;
-      max-width: 460px;
-      background: #fff;
+      max-width: 480px;
+      background: var(--bg-entry);
+      border: 1px solid #e2dbd0;
       border-radius: 16px;
       padding: 18px;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
@@ -317,8 +333,8 @@
       position: fixed;
       bottom: 18px;
       left: 18px;
-      background: #12263a;
-      color: #fff;
+      background: #283b35;
+      color: #f7faf8;
       padding: 10px 16px;
       border-radius: 11px;
       font-size: 13px;
@@ -372,7 +388,6 @@
       </div>
     </header>
 
-  
     <main class="workspace">
       <!-- اليمين: الإدخال -->
       <section class="panel panel-right">
@@ -434,7 +449,7 @@
               <div class="kpi-value" id="kpi-prep-today">0</div>
             </div>
             <div class="kpi-card blue">
-<div class="kpi-label">المستهدف (مجموع 9 مراحل)</div>
+              <div class="kpi-label">المستهدف (مجموع 9 مراحل)</div>
               <div class="kpi-value" id="kpi-prep-target">4,500</div>
             </div>
             <div class="kpi-card green">
@@ -446,7 +461,7 @@
               <div class="kpi-value" id="kpi-prep-pct">0.0%</div>
             </div>
           </div>
-<div id="stages-summary-strip" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; font-size:11.5px;"></div>
+          <div id="stages-summary-strip" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; font-size:11.5px;"></div>
           <div class="toolbar">
             <div class="filters-group">
               <span style="font-size:12px; font-weight:700; color:var(--text-muted);">تصدير من:</span>
@@ -534,7 +549,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
- 
     const STAGES = [
       'البستم',
       'غطاء التكهات',
@@ -548,10 +562,10 @@
     ];
 
     const MODELS = [
-        'HJ 150-4', 'HJ 150-3', 'HJ 150-3A',
-        'DY150-2B', 'DY 150-2D', 'DY 150-40A', 'DY 150-4A', 'DY 150-2A',
-        'VR 150-3A', 'VR 250 L', 'VR 150-3',
-        'CBF-150', 'CBF-200'
+      'HJ 150-4', 'HJ 150-3', 'HJ 150-3A',
+      'DY150-2B', 'DY 150-2D', 'DY 150-40A', 'DY 150-4A', 'DY 150-2A',
+      'VR 150-3A', 'VR 250 L', 'VR 150-3',
+      'CBF-150', 'CBF-200'
     ];
 
     const PREP_KEY = 'prepRecords';
@@ -576,24 +590,24 @@
       localStorage.setItem(key, JSON.stringify(val));
     }
 
-   function getStageTarget(stageName) {
-  const fallback = Number(localStorage.getItem(TARGET_KEY)) || 500;
-  try {
-    const unified = JSON.parse(localStorage.getItem('hawa_daily_targets_v1') || 'null');
-    const prepMap = unified && unified.prep ? unified.prep : null;
-    if (prepMap) {
-      if (stageName) {
-        const v = Number(prepMap[stageName]);
-        return v > 0 ? v : fallback;
-      }
-      return STAGES.reduce((sum, st) => {
-        const v = Number(prepMap[st]);
-        return sum + (v > 0 ? v : fallback);
-      }, 0);
+    function getStageTarget(stageName) {
+      const fallback = Number(localStorage.getItem(TARGET_KEY)) || 500;
+      try {
+        const unified = JSON.parse(localStorage.getItem('hawa_daily_targets_v1') || 'null');
+        const prepMap = unified && unified.prep ? unified.prep : null;
+        if (prepMap) {
+          if (stageName) {
+            const v = Number(prepMap[stageName]);
+            return v > 0 ? v : fallback;
+          }
+          return STAGES.reduce((sum, st) => {
+            const v = Number(prepMap[st]);
+            return sum + (v > 0 ? v : fallback);
+          }, 0);
+        }
+      } catch {}
+      return fallback * STAGES.length;
     }
-  } catch {}
-  return fallback * STAGES.length;
-}
 
     function getArabicDay(dateStr) {
       if (!dateStr) return 'الإثنين';
@@ -704,7 +718,7 @@
 
       const records = loadJson(PREP_KEY, []);
       const assembly = loadJson(ASSEMBLY_KEY, []);
-     const totalTarget = getStageTarget();
+      const totalTarget = getStageTarget();
 
       const dayRecords = records.filter(r => r.date === date);
       const dayPrep = dayRecords.reduce((s, r) => s + (Number(r.qty) || 0), 0);
@@ -718,32 +732,32 @@
       document.getElementById('kpi-prep-pct').textContent = `${pct}%`;
 
       const todayISO = new Date().toISOString().split('T')[0];
-const todayPrep = records.filter(r => r.date === todayISO).reduce((s, r) => s + (Number(r.qty) || 0), 0);
-const todayRecords = records.filter(r => r.date === todayISO);
-const lateStages = [];
-    const stageCardsHtml = STAGES.map(st => {
-      const stQty = todayRecords
-        .filter(r => r.stage === st)
-        .reduce((s, r) => s + (Number(r.qty) || 0), 0);
-      const stGoal = getStageTarget(st);
-      const isLate = stQty < stGoal;
-      if (isLate) lateStages.push(st);
-      return `
-        <div style="background:${isLate ? 'var(--red-soft)' : 'var(--green-soft)'}; border:1px solid var(--border); border-radius:9px; padding:5px 8px; display:flex; justify-content:space-between; gap:6px;">
-          <strong style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(st)}</strong>
-          <span style="font-weight:800; color:${isLate ? 'var(--red)' : 'var(--green)'};">${stQty}/${stGoal}</span>
-        </div>
-      `;
-    }).join('');
+      const todayPrep = records.filter(r => r.date === todayISO).reduce((s, r) => s + (Number(r.qty) || 0), 0);
+      const todayRecords = records.filter(r => r.date === todayISO);
+      const lateStages = [];
+      const stageCardsHtml = STAGES.map(st => {
+        const stQty = todayRecords
+          .filter(r => r.stage === st)
+          .reduce((s, r) => s + (Number(r.qty) || 0), 0);
+        const stGoal = getStageTarget(st);
+        const isLate = stQty < stGoal;
+        if (isLate) lateStages.push(st);
+        return `
+          <div style="background:${isLate ? 'var(--red-soft)' : 'var(--green-soft)'}; border:1px solid var(--border); border-radius:9px; padding:5px 8px; display:flex; justify-content:space-between; gap:6px;">
+            <strong style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(st)}</strong>
+            <span style="font-weight:800; color:${isLate ? 'var(--red)' : 'var(--green)'};">${stQty}/${stGoal}</span>
+          </div>
+        `;
+      }).join('');
 
-    const stripEl = document.getElementById('stages-summary-strip');
-    if (stripEl) stripEl.innerHTML = stageCardsHtml;
+      const stripEl = document.getElementById('stages-summary-strip');
+      if (stripEl) stripEl.innerHTML = stageCardsHtml;
 
-    const lateText = lateStages.length
-      ? `متأخر: ${lateStages.slice(0, 3).join('، ')}${lateStages.length > 3 ? ` (+${lateStages.length - 3})` : ''}`
-      : 'كل المراحل محققة';
+      const lateText = lateStages.length
+        ? `متأخر: ${lateStages.slice(0, 3).join('، ')}${lateStages.length > 3 ? ` (+${lateStages.length - 3})` : ''}`
+        : 'كل المراحل محققة';
 
-    localStorage.setItem('prepStatus', `اليوم: ${todayPrep} / ${totalTarget} (${pct}%) • ${lateText}`);
+      localStorage.setItem('prepStatus', `اليوم: ${todayPrep} / ${totalTarget} (${pct}%) • ${lateText}`);
       const shown = showAllDays ? records : dayRecords;
       const tbody = document.getElementById('daily-tbody');
       if (!shown.length) {
@@ -833,6 +847,15 @@ const lateStages = [];
       const r = records.find(x => x.id === id);
       if (!r) return;
 
+      const orders = loadJson(WAREHOUSE_KEY, []);
+      const orderLabels = ['تشغيل حر (مخزون عام بدون طلبية)'];
+      orders.forEach(o => {
+        const ref = o.orderNumber || o.id;
+        if (ref && !orderLabels.includes(ref)) orderLabels.push(ref);
+      });
+      const currentOrder = r.orderRef || 'تشغيل حر (مخزون عام بدون طلبية)';
+      if (!orderLabels.includes(currentOrder)) orderLabels.unshift(currentOrder);
+
       document.getElementById('modal-body').innerHTML = `
         <form onsubmit="saveEdit(event, '${id}')" class="form-grid">
           <div class="field">
@@ -840,6 +863,21 @@ const lateStages = [];
             <select id="ed-stage">
               ${STAGES.map(s => `<option value="${escapeHtml(s)}" ${s === r.stage ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
             </select>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>الموديل</label>
+              <select id="ed-model">
+                ${MODELS.map(m => `<option value="${escapeHtml(m)}" ${m === r.model ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>الطلبية</label>
+              <input type="text" id="ed-order" list="ed-order-list" value="${escapeHtml(currentOrder)}" placeholder="اختر أو اكتب رقم الطلبية" />
+              <datalist id="ed-order-list">
+                ${orderLabels.map(lbl => `<option value="${escapeHtml(lbl)}"></option>`).join('')}
+              </datalist>
+            </div>
           </div>
           <div class="field">
             <label>الإنتاج</label>
@@ -861,7 +899,11 @@ const lateStages = [];
       const idx = records.findIndex(x => x.id === id);
       if (idx === -1) return;
 
+      const orderVal = document.getElementById('ed-order').value.trim();
+
       records[idx].stage = document.getElementById('ed-stage').value;
+      records[idx].model = document.getElementById('ed-model').value;
+      records[idx].orderRef = orderVal || 'تشغيل حر (مخزون عام بدون طلبية)';
       records[idx].qty = Number(document.getElementById('ed-qty').value) || 0;
       records[idx].notes = document.getElementById('ed-notes').value.trim();
 

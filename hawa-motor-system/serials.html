@@ -77,6 +77,34 @@
     .brand-titles h1 { margin: 0; font-size: 17px; font-weight: 800; }
     .brand-titles p { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
 
+    .tabs-bar {
+      display: flex;
+      background: var(--bg-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.25);
+    }
+
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .btn {
@@ -205,6 +233,35 @@
     .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 700; }
     .kpi-value { font-size: 17px; font-weight: 800; margin-top: 2px; }
 
+    .summary-report-box {
+      background: var(--accent-soft);
+      border: 1px solid rgba(217, 119, 6, 0.25);
+      border-radius: 12px;
+      padding: 9px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 12.5px;
+      flex-shrink: 0;
+    }
+    .summary-report-models {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .model-chip {
+      background: #fff;
+      color: var(--accent-hover);
+      border: 1px solid rgba(217, 119, 6, 0.3);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
     .toolbar {
       display: flex;
       align-items: center;
@@ -213,12 +270,13 @@
       flex-shrink: 0;
     }
 
-    .toolbar input[type="search"], .toolbar select {
+    .toolbar input[type="search"], .toolbar select, .toolbar input[type="date"] {
       border: 1px solid var(--border);
       background: var(--bg-soft);
       border-radius: 9px;
       padding: 7px 10px;
       font-size: 12.5px;
+      color: var(--text-main);
     }
     .toolbar input[type="search"] { flex: 1; min-width: 210px; }
 
@@ -250,16 +308,25 @@
     thead th {
       position: sticky;
       top: 0;
-      background: #f1f6fa;
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      color: #78350f;
       padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid #f59e0b;
       font-weight: 800;
       white-space: nowrap;
       z-index: 1;
     }
     tbody td { padding: 8px 10px; border-bottom: 1px solid #edf2f7; white-space: nowrap; }
-    tbody tr:hover { background: #f8fbfe; }
+    tbody tr:nth-child(odd) { background: #ffffff; }
+    tbody tr:nth-child(even) { background: #fffdf5; }
+    tbody tr:hover { background: #fef3c7; }
     tbody tr.flash-row { animation: flashRow 900ms ease; }
+    tr.total-row td {
+      background: #fde68a !important;
+      color: #78350f;
+      font-weight: 800;
+      border-top: 2px solid var(--accent);
+    }
 
     @keyframes flashRow {
       0% { background: #fef3c7; }
@@ -351,13 +418,19 @@
         </div>
       </div>
 
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" id="tab-daily" onclick="switchTab('daily')">تكويد وإدارة الأرقام</button>
+        <button type="button" class="tab-btn" id="tab-analysis" onclick="switchTab('analysis')">التحليل التجميعي</button>
+      </div>
+
       <div class="top-actions">
         <button class="btn btn-sm" onclick="openSheetsSettings()">إعدادات Google Sheets</button>
         <a class="btn btn-sm" href="index.html">العودة للرئيسية</a>
       </div>
     </header>
 
-    <main class="workspace">
+    <!-- تبويب 1: تكويد وإدارة الأرقام -->
+    <main class="workspace" id="view-daily">
       <!-- اليمين: الإدخال والسكانر والمدى -->
       <section class="panel panel-right">
         <div class="card-box scan-box">
@@ -480,6 +553,64 @@
         </div>
       </section>
     </main>
+
+    <!-- تبويب 2: التحليل التجميعي -->
+    <section class="panel panel-left" id="view-analysis" style="display:none; flex:1; min-height:0;">
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-label">إجمالي المواتير في الفترة</div>
+          <div class="kpi-value" id="an-total">0</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">أيام العمل في الفترة</div>
+          <div class="kpi-value" id="an-days">0</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">عدد الموديلات</div>
+          <div class="kpi-value" id="an-models-count">0</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">أكثر موديل تكويداً</div>
+          <div class="kpi-value" id="an-top-model">-</div>
+        </div>
+      </div>
+
+      <div class="summary-report-box">
+        <div>
+          <strong>تقرير الفترة المجمّع:</strong>
+          <span id="an-summary-text">لا توجد مواتير مسجلة في الفترة المحددة.</span>
+        </div>
+        <div class="summary-report-models" id="an-models-breakdown"></div>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="an-search" placeholder="بحث في التحليل برقم الموتور، الموديل، أو الطلبية..." oninput="renderAnalysis()" />
+        <span style="font-size:12px; font-weight:700; color:var(--text-muted);">من:</span>
+        <input type="date" id="an-from" onchange="renderAnalysis()" />
+        <span style="font-size:12px; font-weight:700; color:var(--text-muted);">إلى:</span>
+        <input type="date" id="an-to" onchange="renderAnalysis()" />
+        <button type="button" class="btn btn-accent btn-sm" onclick="renderAnalysis()">تحليل الفترة</button>
+        <button type="button" class="btn btn-green btn-sm" onclick="exportAnalysisExcel()">تصدير التحليل</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>التاريخ</th>
+              <th>يوم الأسبوع</th>
+              <th>رقم الموتور</th>
+              <th>الموديل</th>
+              <th>رقم الطلبية</th>
+              <th>ملاحظات</th>
+              <th>العدد</th>
+            </tr>
+          </thead>
+          <tbody id="analysis-tbody"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
   <!-- Modal -->
@@ -510,6 +641,17 @@
     let lastFlashSerial = null;
     let scanTimer = null;
     let lastScanned = { value: '', time: 0 };
+    let activeTab = 'daily';
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('tab-daily').classList.toggle('active', tab === 'daily');
+      document.getElementById('tab-analysis').classList.toggle('active', tab === 'analysis');
+      document.getElementById('view-daily').style.display = tab === 'daily' ? 'grid' : 'none';
+      document.getElementById('view-analysis').style.display = tab === 'analysis' ? 'flex' : 'none';
+      if (tab === 'analysis') renderAnalysis();
+      else renderSerials();
+    }
 
     function loadJson(key, fallback) {
       try {
@@ -543,6 +685,14 @@
       const iso = d.toISOString().split('T')[0];
       const time = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
       return { iso, label: `${time} | ${iso}` };
+    }
+
+    function getArabicWeekday(dateStr) {
+      try {
+        return new Date(dateStr + 'T12:00:00').toLocaleDateString('ar-EG', { weekday: 'long' });
+      } catch {
+        return '-';
+      }
     }
 
     // استخراج الجزء النصي (إن وجد) والجزء الرقمي من كود البداية أو النهاية أو رقم الموتور
@@ -654,9 +804,13 @@
       const orderNums = [...new Set(orders.map(o => o.orderNumber || o.id).filter(Boolean))];
       dl.innerHTML = orderNums.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
 
-      const today = new Date().toISOString().split('T')[0];
+      const now = new Date();
+      const today = now.toISOString().split('T')[0];
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
       document.getElementById('exp-to').value = today;
       document.getElementById('exp-from').value = new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0];
+      document.getElementById('an-from').value = monthStart;
+      document.getElementById('an-to').value = today;
 
       refreshOrderHint();
       refreshDeficits();
@@ -737,6 +891,7 @@
         );
         refreshDeficits();
         renderSerials();
+        if (activeTab === 'analysis') renderAnalysis();
       }, 120);
     }
 
@@ -758,6 +913,7 @@
       showToast(`تم تكويد ${serial}`);
       refreshDeficits();
       renderSerials();
+      if (activeTab === 'analysis') renderAnalysis();
     }
 
     function handleRangeAdd(e) {
@@ -782,6 +938,7 @@
       showToast(`تم تكويد ${added} رقم جديد`);
       refreshDeficits();
       renderSerials();
+      if (activeTab === 'analysis') renderAnalysis();
     }
 
     function refreshDeficits() {
@@ -855,6 +1012,80 @@
       lastFlashSerial = null;
     }
 
+    function getFilteredAnalysisRows() {
+      const from = document.getElementById('an-from').value;
+      const to = document.getElementById('an-to').value;
+      const q = (document.getElementById('an-search').value || '').trim().toLowerCase();
+      return loadJson(SERIALS_KEY, [])
+        .filter(s => {
+          if (from && s.date < from) return false;
+          if (to && s.date > to) return false;
+          if (!q) return true;
+          return [s.serial, s.model, s.orderNumber, s.notes].some(v => String(v || '').toLowerCase().includes(q));
+        })
+        .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+    }
+
+    function renderAnalysis() {
+      const rows = getFilteredAnalysisRows();
+      const from = document.getElementById('an-from').value || 'البداية';
+      const to = document.getElementById('an-to').value || 'النهاية';
+
+      const uniqueDays = new Set(rows.map(r => r.date).filter(Boolean));
+      const byModel = {};
+      rows.forEach(r => {
+        const m = r.model || 'غير محدد';
+        byModel[m] = (byModel[m] || 0) + 1;
+      });
+      const topModel = Object.entries(byModel).sort((a, b) => b[1] - a[1])[0];
+
+      document.getElementById('an-total').textContent = rows.length;
+      document.getElementById('an-days').textContent = uniqueDays.size;
+      document.getElementById('an-models-count').textContent = Object.keys(byModel).length;
+      document.getElementById('an-top-model').textContent = topModel ? `${topModel[0]} (${topModel[1]})` : '-';
+
+      const summaryEl = document.getElementById('an-summary-text');
+      const modelsBox = document.getElementById('an-models-breakdown');
+      if (!rows.length) {
+        summaryEl.textContent = `لا توجد مواتير مسجلة من ${from} إلى ${to}.`;
+        modelsBox.innerHTML = '';
+      } else {
+        summaryEl.textContent = `من ${from} إلى ${to}: إجمالي المواتير المكوّدة ${rows.length} موتور خلال ${uniqueDays.size} يوم.`;
+        modelsBox.innerHTML = Object.entries(byModel)
+          .sort((a, b) => b[1] - a[1])
+          .map(([m, qty]) => `<span class="model-chip">${escapeHtml(m)}: ${qty}</span>`)
+          .join('');
+      }
+
+      const tbody = document.getElementById('analysis-tbody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:26px;">لا توجد بيانات في الفترة المحددة</td></tr>';
+        return;
+      }
+
+      const rowsHtml = rows.map((s, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${escapeHtml(s.date || '-')}</strong></td>
+          <td>${escapeHtml(s.date ? getArabicWeekday(s.date) : '-')}</td>
+          <td><strong>${escapeHtml(s.serial)}</strong></td>
+          <td>${escapeHtml(s.model)}</td>
+          <td>${escapeHtml(s.orderNumber || '-')}</td>
+          <td>${escapeHtml(s.notes || '-')}</td>
+          <td><strong>1</strong></td>
+        </tr>
+      `).join('');
+
+      const totalRowHtml = `
+        <tr class="total-row">
+          <td colspan="7">الإجمالي المجمّع للفترة (${uniqueDays.size} يوم)</td>
+          <td>${rows.length}</td>
+        </tr>
+      `;
+
+      tbody.innerHTML = rowsHtml + totalRowHtml;
+    }
+
     function resetFilters() {
       document.getElementById('search-serial').value = '';
       document.getElementById('filter-model').value = 'ALL';
@@ -870,6 +1101,10 @@
       document.getElementById('modal-title').textContent = `تعديل رقم الموتور — ${serialNum}`;
       document.getElementById('modal-body').innerHTML = `
         <form onsubmit="saveEditSerial(event, '${escapeHtml(serialNum)}')" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="field">
+            <label>رقم الموتور</label>
+            <input type="text" id="ed-serial" value="${escapeHtml(item.serial || '')}" required />
+          </div>
           <div class="field">
             <label>رقم الطلبية</label>
             <input type="text" id="ed-order" value="${escapeHtml(item.orderNumber || '')}" />
@@ -890,20 +1125,33 @@
       document.getElementById('modal-backdrop').classList.add('open');
     }
 
-    function saveEditSerial(e, serialNum) {
+    function saveEditSerial(e, oldSerialNum) {
       e.preventDefault();
       const list = loadJson(SERIALS_KEY, []);
-      const idx = list.findIndex(s => s.serial === serialNum);
+      const idx = list.findIndex(s => s.serial === oldSerialNum);
       if (idx === -1) return;
+
+      const newSerialNum = document.getElementById('ed-serial').value.trim();
+      if (!newSerialNum) {
+        showToast('أدخلي رقم الموتور');
+        return;
+      }
+      if (newSerialNum !== oldSerialNum && list.some(s => s.serial === newSerialNum)) {
+        showToast(`الرقم ${newSerialNum} مسجل بالفعل`);
+        return;
+      }
+
+      list[idx].serial = newSerialNum;
       list[idx].orderNumber = document.getElementById('ed-order').value.trim();
       list[idx].model = document.getElementById('ed-model').value;
       list[idx].notes = document.getElementById('ed-notes').value.trim();
       saveJson(SERIALS_KEY, list);
-      lastFlashSerial = serialNum;
+      lastFlashSerial = newSerialNum;
       closeModal();
       showToast('تم تحديث السجل');
       refreshDeficits();
       renderSerials();
+      if (activeTab === 'analysis') renderAnalysis();
     }
 
     function deleteSerial(serialNum) {
@@ -913,6 +1161,7 @@
       showToast('تم الحذف');
       refreshDeficits();
       renderSerials();
+      if (activeTab === 'analysis') renderAnalysis();
     }
 
     function closeModal() {
@@ -949,6 +1198,29 @@
       a.click();
       URL.revokeObjectURL(url);
       showToast('تم تصدير ملف Excel');
+    }
+
+    function exportAnalysisExcel() {
+      const rows = getFilteredAnalysisRows();
+      if (!rows.length) {
+        showToast('لا توجد بيانات تحليل للتصدير');
+        return;
+      }
+      const headers = ['التاريخ', 'يوم الأسبوع', 'رقم الموتور', 'الموديل', 'رقم الطلبية', 'ملاحظات', 'العدد'];
+      const lines = [
+        headers.join(','),
+        ...rows.map(r => [r.date, r.date ? getArabicWeekday(r.date) : '-', r.serial, r.model, r.orderNumber, r.notes || '', 1]
+          .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')),
+        ['الإجمالي المجمّع', '', '', '', '', '', rows.length].map(v => `"${v}"`).join(',')
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'engine_serials_analysis.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير تحليل المواتير');
     }
 
     function openSheetsSettings() {

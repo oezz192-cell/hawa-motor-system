@@ -6,25 +6,26 @@
   <title>قسم التغليف — نظام إدارة مصنع حوا</title>
   <style>
     :root {
-      --bg-page: #eaf2f8;
-      --bg-card: #ffffff;
-      --bg-soft: #f4f8fb;
-      --text-main: #12263a;
-      --text-muted: #5a7184;
-      --border: #d5e2ec;
-      --accent: #c2590a; /* هوية قسم التغليف المستوحاة من الشاشة */
-      --accent-hover: #9c4506;
-      --accent-soft: #fff4eb;
-      --blue: #1d6fa5;
-      --blue-soft: #eaf4fb;
-      --green: #167c56;
-      --green-soft: #e7f6f0;
-      --amber: #b4690e;
-      --amber-soft: #fef6e7;
-      --red: #b91c1c;
-      --red-soft: #fef2f2;
+      --bg-page: #eef3ef;
+      --bg-card: #fcfdfb;
+      --bg-soft: #f4f7f5;
+      --bg-entry: #faf7f2;
+      --text-main: #23302a;
+      --text-muted: #5d6f66;
+      --border: #d5dfd9;
+      --accent: #c26a2a; /* هوية قسم التغليف - أورنج هادي */
+      --accent-hover: #9f521b;
+      --accent-soft: #fdf3eb;
+      --blue: #4c6f82;
+      --blue-soft: #eaf1f5;
+      --green: #2d6a54;
+      --green-soft: #e6f2ec;
+      --amber: #9c6b27;
+      --amber-soft: #f9f1e4;
+      --red: #9e4747;
+      --red-soft: #f8eaea;
       --radius: 14px;
-      --shadow: 0 6px 20px rgba(18, 38, 58, 0.06);
+      --shadow: 0 6px 20px rgba(35, 48, 42, 0.06);
       --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -49,7 +50,7 @@
     }
 
     .topbar {
-      background: var(--bg-card);
+      background: linear-gradient(120deg, #ffffff 0%, #faf6f1 100%);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 10px 16px;
@@ -69,7 +70,7 @@
       border-radius: 12px;
       background: var(--accent-soft);
       color: var(--accent);
-      border: 1px solid rgba(194, 89, 10, 0.25);
+      border: 1px solid rgba(194, 106, 42, 0.28);
       display: grid;
       place-items: center;
       font-weight: 800;
@@ -103,7 +104,7 @@
     .tab-btn.active {
       background: var(--accent);
       color: #fff;
-      box-shadow: 0 3px 10px rgba(194, 89, 10, 0.25);
+      box-shadow: 0 3px 10px rgba(194, 106, 42, 0.25);
     }
 
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -124,12 +125,12 @@
       transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
     }
 
-    .btn:hover { transform: translateY(-1.5px); box-shadow: 0 6px 14px rgba(18, 38, 58, 0.1); }
+    .btn:hover { transform: translateY(-1.5px); box-shadow: 0 6px 14px rgba(35, 48, 42, 0.1); }
     .btn:active { transform: scale(0.97); }
 
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     .btn-primary:hover { background: var(--accent-hover); }
-    .btn-green { background: var(--green-soft); color: var(--green); border-color: rgba(22, 124, 86, 0.25); }
+    .btn-green { background: var(--green-soft); color: var(--green); border-color: rgba(45, 106, 84, 0.25); }
     .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
 
     /* التقسيم الرئيسي: يمين إدخال، شمال عرض */
@@ -152,7 +153,13 @@
       overflow: hidden;
     }
 
-    .panel-right { padding: 14px; gap: 10px; overflow-y: auto; }
+    .panel-right {
+      background: var(--bg-entry);
+      border-color: #e2dbd0;
+      padding: 14px;
+      gap: 10px;
+      overflow-y: auto;
+    }
     .panel-left { padding: 12px; gap: 10px; }
 
     .panel-title { font-size: 15px; font-weight: 800; margin: 0 0 2px; }
@@ -163,29 +170,30 @@
       grid-template-columns: 1fr auto 1fr;
       gap: 6px;
       align-items: center;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
+      background: #f1ece4;
+      border: 1px solid #ddd4c7;
       border-radius: 12px;
       padding: 8px;
     }
 
     .date-nav input[type="date"] {
-      border: 1px solid var(--border);
-      background: #fff;
+      border: 1px solid #d5cbc0;
+      background: #fcfaf7;
       border-radius: 9px;
       padding: 6px 8px;
       font-size: 12.5px;
       font-weight: 700;
+      color: var(--text-main);
     }
 
     .form-grid { display: flex; flex-direction: column; gap: 10px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #34443c; }
     .field input, .field select {
       width: 100%;
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
+      border: 1px solid #dad2c7;
+      background: #f4efe8;
       color: var(--text-main);
       border-radius: 10px;
       padding: 8px 10px;
@@ -198,8 +206,8 @@
     .intel-box {
       padding: 10px;
       border-radius: 11px;
-      background: var(--bg-soft);
-      border: 1px dashed var(--border);
+      background: #f2f5f2;
+      border: 1px dashed #b4c3ba;
       font-size: 12px;
       display: flex;
       flex-direction: column;
@@ -217,18 +225,49 @@
     }
 
     .kpi-card {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
+      background: #fdf5ee;
+      border: 1px solid #edd5c0;
       border-right: 4px solid var(--accent);
       border-radius: 12px;
       padding: 9px 12px;
     }
-    .kpi-card.green { border-right-color: var(--green); }
-    .kpi-card.blue { border-right-color: var(--blue); }
-    .kpi-card.amber { border-right-color: var(--amber); }
+    .kpi-card.green { background: #ebf5f0; border-color: #c8e2d5; border-right-color: var(--green); }
+    .kpi-card.blue { background: #edf2f5; border-color: #cedbe3; border-right-color: var(--blue); }
+    .kpi-card.amber { background: #fbf4e8; border-color: #ead7b7; border-right-color: var(--amber); }
 
     .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 700; }
     .kpi-value { font-size: 18px; font-weight: 800; margin-top: 2px; }
+
+    .summary-report-box {
+      background: var(--bg-entry);
+      border: 1px solid #ddd4c7;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 12.5px;
+      flex-shrink: 0;
+    }
+
+    .summary-report-models {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .model-chip {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid rgba(194, 106, 42, 0.25);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
 
     .toolbar {
       display: flex;
@@ -246,6 +285,7 @@
       border-radius: 9px;
       padding: 6px 10px;
       font-size: 12.5px;
+      color: var(--text-main);
     }
 
     .table-wrap {
@@ -261,17 +301,28 @@
     thead th {
       position: sticky;
       top: 0;
-      background: #f1f6fa;
-      color: var(--text-main);
+      background: linear-gradient(180deg, #fdf1e6 0%, #f6e1cf 100%);
+      color: #4a2a12;
       font-weight: 800;
       padding: 10px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid #dfbfa4;
       white-space: nowrap;
       z-index: 1;
     }
-    tbody td { padding: 9px 10px; border-bottom: 1px solid #edf2f7; vertical-align: middle; white-space: nowrap; }
-    tbody tr:hover { background: #f8fbfe; }
+    tbody td { padding: 9px 10px; border-bottom: 1px solid #e7ece9; vertical-align: middle; white-space: nowrap; }
+
+    /* تناوب صف وصف بألوان هادية */
+    tbody tr:nth-child(odd) { background: #ffffff; }
+    tbody tr:nth-child(even) { background: #f4f7f5; }
+    tbody tr:hover { background: #fdf5ee; }
     tbody tr.flash-row { animation: flashRow 900ms ease; }
+
+    tr.total-row td {
+      background: #f5e6d8 !important;
+      color: #4a2a12;
+      font-weight: 800;
+      border-top: 2px solid var(--accent);
+    }
 
     @keyframes flashRow {
       0% { background: #ffedd5; }
@@ -294,7 +345,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(18, 38, 58, 0.45);
+      background: rgba(35, 48, 42, 0.42);
       display: none;
       align-items: center;
       justify-content: center;
@@ -306,7 +357,8 @@
     .modal-card {
       width: 100%;
       max-width: 460px;
-      background: #fff;
+      background: var(--bg-entry);
+      border: 1px solid #e2dbd0;
       border-radius: 16px;
       padding: 18px;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
@@ -319,8 +371,8 @@
       position: fixed;
       bottom: 18px;
       left: 18px;
-      background: #12263a;
-      color: #fff;
+      background: #36291e;
+      color: #fdf8f3;
       padding: 10px 16px;
       border-radius: 11px;
       font-size: 13px;
@@ -510,6 +562,14 @@
             </div>
           </div>
 
+          <div class="summary-report-box" id="an-summary-report">
+            <div>
+              <strong>تقرير الفترة المجمّع:</strong>
+              <span id="an-summary-text">لا توجد بيانات مسجلة في الفترة المحددة.</span>
+            </div>
+            <div class="summary-report-models" id="an-models-breakdown"></div>
+          </div>
+
           <div class="toolbar">
             <div class="filters-group">
               <span style="font-size:12px; font-weight:700; color:var(--text-muted);">من:</span>
@@ -557,13 +617,13 @@
 
   <script>
     const targets = JSON.parse(localStorage.getItem('hawa_daily_targets_v1') || '{}');
-const packagingGoal = targets.packaging || 500;
+    const packagingGoal = targets.packaging || 500;
 
-   const MODELS = [
-        'HJ 150-4', 'HJ 150-3', 'HJ 150-3A',
-        'DY150-2B', 'DY 150-2D', 'DY 150-40A', 'DY 150-4A', 'DY 150-2A',
-        'VR 150-3A', 'VR 250 L', 'VR 150-3',
-        'CBF-150', 'CBF-200'
+    const MODELS = [
+      'HJ 150-4', 'HJ 150-3', 'HJ 150-3A',
+      'DY150-2B', 'DY 150-2D', 'DY 150-40A', 'DY 150-4A', 'DY 150-2A',
+      'VR 150-3A', 'VR 250 L', 'VR 150-3',
+      'CBF-150', 'CBF-200'
     ];
 
     const PKG_KEY = 'packagingRecords';
@@ -591,7 +651,7 @@ const packagingGoal = targets.packaging || 500;
 
     function getDailyTarget() {
       const val = Number(localStorage.getItem(TARGET_KEY));
-      return val > 0 ? val : 500;
+      return val > 0 ? val : (Number(packagingGoal) > 0 ? Number(packagingGoal) : 500);
     }
 
     function escapeHtml(str) {
@@ -647,14 +707,17 @@ const packagingGoal = targets.packaging || 500;
 
       renderOrderSelect('pkg-order');
 
-      const today = new Date().toISOString().split('T')[0];
+      const now = new Date();
+      const today = now.toISOString().split('T')[0];
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+
       document.getElementById('pkg-date').value = today;
       document.getElementById('exp-to').value = today;
       document.getElementById('an-to').value = today;
 
       const monthAgo = new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0];
       document.getElementById('exp-from').value = monthAgo;
-      document.getElementById('an-from').value = monthAgo;
+      document.getElementById('an-from').value = monthStart;
     }
 
     function refreshIntel() {
@@ -805,7 +868,7 @@ const packagingGoal = targets.packaging || 500;
       });
 
       return Object.values(byDate)
-        .sort((a, b) => b.date.localeCompare(a.date))
+        .sort((a, b) => a.date.localeCompare(b.date))
         .map(d => {
           const mainModel = Object.entries(d.models).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
           const pct = target > 0 ? (d.total / target) * 100 : 0;
@@ -831,11 +894,44 @@ const packagingGoal = targets.packaging || 500;
       const totalQty = rows.reduce((s, r) => s + r.total, 0);
       const totalTarget = rows.reduce((s, r) => s + r.target, 0);
       const overallPct = totalTarget > 0 ? ((totalQty / totalTarget) * 100).toFixed(1) : '0.0';
+      const diff = totalQty - totalTarget;
+
+      const from = document.getElementById('an-from').value || 'البداية';
+      const to = document.getElementById('an-to').value || 'النهاية';
 
       document.getElementById('an-days').textContent = totalDays;
       document.getElementById('an-qty').textContent = totalQty;
       document.getElementById('an-target').textContent = totalTarget;
       document.getElementById('an-pct').textContent = `${overallPct}%`;
+
+      const summaryEl = document.getElementById('an-summary-text');
+      const modelsEl = document.getElementById('an-models-breakdown');
+
+      const records = loadJson(PKG_KEY, []).filter(r => {
+        const f = document.getElementById('an-from').value;
+        const t = document.getElementById('an-to').value;
+        if (f && r.date < f) return false;
+        if (t && r.date > t) return false;
+        return true;
+      });
+
+      const byModel = {};
+      records.forEach(r => {
+        const m = r.model || 'غير محدد';
+        byModel[m] = (byModel[m] || 0) + (Number(r.qty) || 0);
+      });
+
+      if (!rows.length) {
+        summaryEl.textContent = `لا توجد بيانات تغليف مسجلة من ${from} إلى ${to}.`;
+        modelsEl.innerHTML = '';
+      } else {
+        const diffLabel = diff >= 0 ? `فائض +${diff}` : `عجز ${diff}`;
+        summaryEl.textContent = `من ${from} إلى ${to}: إجمالي التغليف ${totalQty} موتور مقابل مستهدف ${totalTarget} (${diffLabel}) في ${totalDays} يوم.`;
+        modelsEl.innerHTML = Object.entries(byModel)
+          .sort((a, b) => b[1] - a[1])
+          .map(([m, qty]) => `<span class="model-chip">${escapeHtml(m)}: ${qty}</span>`)
+          .join('');
+      }
 
       const tbody = document.getElementById('analysis-tbody');
       if (!rows.length) {
@@ -843,7 +939,7 @@ const packagingGoal = targets.packaging || 500;
         return;
       }
 
-      tbody.innerHTML = rows.map(r => `
+      const rowsHtml = rows.map(r => `
         <tr>
           <td><strong>${escapeHtml(r.date)}</strong></td>
           <td>${escapeHtml(r.weekday)}</td>
@@ -855,6 +951,20 @@ const packagingGoal = targets.packaging || 500;
           <td>${escapeHtml(r.notes)}</td>
         </tr>
       `).join('');
+
+      const diffText = diff >= 0 ? `+${diff}` : `${diff}`;
+      const totalRowHtml = `
+        <tr class="total-row">
+          <td colspan="3">الإجمالي المجمّع للفترة (${totalDays} يوم)</td>
+          <td>${totalQty}</td>
+          <td>${totalTarget}</td>
+          <td>${overallPct}%</td>
+          <td>${diffText}</td>
+          <td>إجمالي المدة</td>
+        </tr>
+      `;
+
+      tbody.innerHTML = rowsHtml + totalRowHtml;
     }
 
     function renderAll() {
@@ -968,11 +1078,16 @@ const packagingGoal = targets.packaging || 500;
       } else {
         const rows = getAnalysisRows();
         if (!rows.length) { showToast('لا توجد بيانات تحليل للتصدير'); return; }
+        const totalQty = rows.reduce((s, r) => s + r.total, 0);
+        const totalTarget = rows.reduce((s, r) => s + r.target, 0);
+        const overallPct = totalTarget > 0 ? ((totalQty / totalTarget) * 100).toFixed(1) : '0.0';
+        const diff = totalQty - totalTarget;
         const headers = ['التاريخ', 'يوم الأسبوع', 'الموديل الرئيسي', 'إجمالي التغليف', 'المستهدف', 'نسبة الإنجاز', 'الحالة', 'الملاحظات'];
         const lines = [
           headers.join(','),
           ...rows.map(r => [r.date, r.weekday, r.mainModel, r.total, r.target, r.pct + '%', r.status.label, r.notes]
-            .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+            .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')),
+          ['الإجمالي المجمّع', '', '', totalQty, totalTarget, overallPct + '%', (diff >= 0 ? '+' : '') + diff, ''].map(v => `"${v}"`).join(',')
         ];
         downloadCsv(lines.join('\n'), 'packaging_analysis.csv');
       }
